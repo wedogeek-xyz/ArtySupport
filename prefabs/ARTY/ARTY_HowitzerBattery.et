@@ -1,0 +1,85 @@
+GenericEntity {
+ ID "6AFC170000000010"
+ components {
+  ARTY_FireSupportSystemComponent "{6AFB1B62989B68BD}" {
+   m_iPieces 3
+   m_sType "155 mm"
+   m_fMinRange 2000
+   m_fMaxRange 20000
+   m_fReloadTime 12
+   m_fAnalysisDelay 8
+   m_fPrepDelay 15
+   m_fReorgMin 15
+   m_fReorgMax 25
+   m_fErrorPercent 0.4
+   m_sShotSoundEvent "SOUND_EXPLOSION"
+   m_aStocks {
+    ARTY_AmmoStock "{6AFC170000000020}" {
+     m_eType HE_155
+     m_sProjectilePrefab "{E60F43AA424E4A02}prefabs/ARTY/Ammo/ARTY_Ammo_Shell_155mm_HE.et"
+     m_iCount 30
+     m_fAvgSpeed 400
+    }
+   }
+  }
+  MeshObject "{6AFB1B6282296A00}" {
+   Object "{DBE3AEFE90AC25D0}Assets/Props/Military/Radios/RadioStation_R123M_01.xob"
+  }
+  SCR_EditableEntityComponent "{6AFB1B637FCCF54E}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AFB1B631E5D9EE9}" {
+    Name "Batterie 155 mm"
+    m_Image "{01F11D3788C1341E}UI/Textures/ARTY/ARTY_Battery155_Preview.edds"
+    m_aAuthoredLabels {
+     ENTITYTYPE_SYSTEM
+    }
+   }
+   m_Flags PLACEABLE
+  }
+  RigidBody "{6AFC0D0000000010}" {
+   Mass 100
+   ResponseIndex "SmallDestructible"
+   ModelGeometry 1
+   Static 1
+  }
+  ActionsManagerComponent "{6AFC0D0000000001}" {
+   ActionContexts {
+    UserActionContext "{6AFC0D0000000002}" {
+     ContextName "ARTY_PC"
+     Position PointInfo "{6AFC0D0000000003}" {
+      Offset 0 0.3 0
+     }
+     Radius 2
+    }
+   }
+   additionalActions {
+    ARTY_OpenFireMissionAction "{6AFC0D0000000004}" {
+     ParentContextList {
+      "ARTY_PC"
+     }
+     UIInfo UIInfo "{6AFC0D0000000005}" {
+      Name "Ouvrir le PC de tir"
+     }
+    }
+   }
+  }
+  SignalsManagerComponent "{6AFC150000000002}" {
+  }
+  SoundComponent "{6AFC150000000001}" {
+   Filenames {
+    "{15572A81FA5612BB}Sounds/Weapons/Explosives/DemoBlocks/_SharedData/Weapons_Explosives_DemoBlock_Generic.acp"
+   }
+  }
+  RplComponent "{6AFB1B62AB3F4AD2}" {
+   Streamable Disabled
+  }
+  Hierarchy "{6AFC130000000010}" {
+   Enabled 1
+  }
+ }
+ {
+  StaticModelEntity : "{EF47D16386973BFD}Prefabs/Structures/Military/Camps/TentUS_01/TentUS_01_Assembled_nofloor.et" {
+   ID "6AFC170000000011"
+   coords 0 0 0
+  }
+ }
+}

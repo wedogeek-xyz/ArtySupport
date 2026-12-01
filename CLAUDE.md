@@ -2,7 +2,7 @@
 
 Mod **Arma Reforger** (Enfusion / Enforce Script), projet Workbench, jeu **1.9.0.42**.
 Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit groupe**. Aucune dépendance
-(seulement ArmaReforger `58D0FB3206B6F859`). Version publiée : **0.1.0**. Suite : voir `ROADMAP.md`.
+(seulement ArmaReforger `58D0FB3206B6F859`). Versions : **0.2.0** (file de missions, interface 2 pages) et **0.3.0** (batterie 155 mm) codées et testées en Workbench. Suite : voir `ROADMAP.md`.
 
 ## Façon de travailler (préférences de l'utilisateur)
 - Échanger **en français**. L'utilisateur débute en modding Workbench : le **guider pas à pas**
@@ -32,6 +32,8 @@ Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit gr
 | `scripts/Game/ARTY/UI/ARTY_OpenFireMissionAction.c` | Action « Ouvrir le PC de tir » sur la batterie |
 | `scripts/Game/ARTY/UI/ARTY_FireTabletComponent.c` | Marque la tablette ; `HasTablet(character)` |
 | `prefabs/ARTY/ARTY_Battery.et` | Batterie (GUID `3DDDC419528D9AE5`), modèle radio R-123M, RigidBody, ActionsManager, éditable GM |
+| `prefabs/ARTY/ARTY_HowitzerBattery.et` | Batterie 155 mm (GUID `76242F1D37D5EB15`), copie autonome de la batterie mortier, stock HE 155 seul, son de démolition |
+| `prefabs/ARTY/Ammo/ARTY_Ammo_Shell_155mm_HE.et` / `ARTY_Warhead_Shell_HE_155.et` | Obus HE 155 (`E60F43AA424E4A02`, hérité du M821) et sa charge (`B38D99CD010C961A`, ×10) |
 | `prefabs/ARTY/ARTY_FireTablet.et` | Tablette (GUID `EBD4D8AA421E26E1`), héritée de `BallisticTable_US.et` |
 | `Configs/ARTY/ARTY_Dialogs.conf` | Preset de la fenêtre (GUID `D56E053B62ECA054`), tag `FIRE_MISSION` |
 | `UI/layouts/ARTY/ARTY_FireMissionContent.layout` | Contenu de la fenêtre (GUID `186FECA041E85FF7`) |

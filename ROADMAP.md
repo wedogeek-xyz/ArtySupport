@@ -96,14 +96,29 @@ Les éclats partent en sphère depuis le point d'explosion : au contact du sol, 
 
 ---
 
-## v0.3.0 — Batterie 155 mm
-- [ ] `Batterie d'obusiers 155 mm` héritée de la batterie de mortier : portée ~20 km, vitesse simulée plus élevée,
-      délais plus longs, moins de pièces par défaut, type « 155 mm ».
-- [ ] **Une seule munition pour commencer : HE 155** (pas de fumigène / éclairant / sous-munitions sur cette batterie).
-- [ ] Obus HE 155 : hérité de `Ammo_Shell_81mm_HE_M821` + charge plus forte (hériter de `Warhead_Shell_HE_M821` :
-      plus d'éclats que ses 2800, rayon de souffle plus grand). Le type `HE_155` existe déjà dans le code et les attributs GM.
-- [ ] Son de départ propre au 155 (plus lourd, portée d'écoute plus grande) — voir E.
-- [ ] Modèle / image propres à cette batterie.
+## v0.3.0 — Batterie 155 mm — FAIT (testé le 2026-12-01)
+- [x] `prefabs/ARTY/ARTY_HowitzerBattery.et` (« Batterie 155 mm », type « 155 mm ») : 3 pièces, portée 2 000 – 20 000 m,
+      vitesse simulée 400 m/s (≈50 s de vol à 20 km), recharge 12 s, analyse 8 s, préparation 15 s, réorganisation 15–25 s,
+      erreur 0,4 % de la distance. Copie autonome de la batterie de mortier (pas d'héritage : on ne peut pas retirer les stocks hérités).
+- [x] **Une seule munition : HE 155** (30 obus par défaut).
+- [x] Obus `prefabs/ARTY/Ammo/ARTY_Ammo_Shell_155mm_HE.et` (hérité du M821) + charge `ARTY_Warhead_Shell_HE_155.et`
+      (héritée de `Warhead_Shell_HE_M821`) : 6,8 kg d'explosif (×10), 6 000 éclats, souffle 3 m, grande explosion TNT, cratère ×6.
+- [x] Son : le jeu n'a pas d'obusier → départ et impact = son des charges de démolition (`SOUND_EXPLOSION`).
+- [x] Vignette GM « BATTERIE 155 MM » importée et liée (`m_Image`).
+- [x] Testé : puissance, son, portée et performances OK.
+- [ ] Modèle propre à la batterie 155 (pour l'instant même radio + tente que le mortier).
+
+## v0.4.0 — Erreur commune par mission (correction de tir réaliste)
+Aujourd'hui chaque obus a ses propres coordonnées (point uniforme dans le cercle demandé) puis sa propre erreur liée
+à la distance (gaussienne, ×3 dans l'axe du tir) : le groupe d'impacts reste centré sur la cible en moyenne.
+- [ ] Ajouter une **erreur commune à toute la mission** (décalage du point moyen d'impact : calcul, météo, position),
+      tirée **une fois par mission** au début du tir, appliquée à tous ses obus, puis l'erreur individuelle par obus en plus.
+- [ ] Réglage GM par batterie : **« Précision de la batterie »** (écart-type de l'erreur commune, en % de la distance,
+      plus grand dans l'axe du tir que sur le côté). Valeurs par défaut à définir au test (mortier vs 155 mm).
+- [ ] La **correction de tir** (Nord/Est, « Reprendre ») prend alors tout son sens : on observe le groupe d'impacts, on corrige,
+      la mission suivante se recale. Option à étudier : garder la même erreur commune pour les missions successives
+      sur une même cible (sinon chaque mission tire un nouveau décalage et la correction ne converge pas).
+- [ ] Marqueur de debug : afficher aussi le point moyen d'impact réel de la mission (pour vérifier le réglage).
 
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.

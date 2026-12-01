@@ -1,5 +1,25 @@
 # Changelog — ArtySupport
 
+## 0.3.0 — 2026-12-01 « Batterie 155 mm »
+
+### Ajouté (FR)
+- **Batterie 155 mm** posable en Game Master (avec sa propre vignette) :
+  - une seule munition pour l'instant : **obus HE 155** (30 par défaut, ravitaillement GM) ;
+  - portée **2 000 à 20 000 m**, temps de vol simulé plus long (≈50 s à 20 km), salves toutes les 12 s ;
+  - délais plus longs que le mortier (analyse 8 s, préparation 15 s, réorganisation 15 à 25 s), tous réglables en GM ;
+  - indicatif, pièces, portée, délais, stock et marqueur de debug réglables comme pour la batterie de mortier.
+- **Obus HE 155** : charge d'environ 6,8 kg d'explosif (10 fois l'obus de mortier), 6 000 éclats, grande explosion, gros cratère.
+- **Son** lourd au départ et à l'impact (le jeu ne contient pas d'obusier : son de charge de démolition).
+
+### Added (EN)
+- **155 mm battery** (GM-placeable, own thumbnail): **HE 155 only** for now, range 2,000–20,000 m, longer time of flight
+  and delays, all GM-configurable like the mortar battery.
+- **HE 155 shell**: ~6.8 kg explosive charge, 6,000 fragments, large explosion and crater; heavy firing/impact sound.
+
+### Limites connues / Known limitations
+- La batterie 155 mm utilise pour l'instant le même modèle (radio sous tente) que la batterie de mortier.
+- Test à 2 joueurs / serveur dédié de la v0.2.0 à refaire après republication.
+
 ## 0.2.0 — 2026-11-30 « Batterie de mortier, file de missions, nouvelle interface »
 
 ### Ajouté (FR)

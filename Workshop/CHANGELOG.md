@@ -1,5 +1,21 @@
 # Changelog — ArtySupport
 
+## 0.4.0 — 2026-12-01 « Dérive due au vent »
+
+### Ajouté (FR)
+- **Dérive due au vent du jeu** : chaque mission subit un décalage commun = vitesse du vent × temps de vol × sensibilité,
+  dans le sens où souffle le vent (en plus de l'erreur propre à chaque obus). Même vent → même dérive : la correction de tir converge.
+- Attribut GM **« Sensibilité au vent (%) »** par batterie (0 = pas de dérive, défaut 50 %).
+- Application : affichage du **vent** et de la **dérive estimée**, avec la correction Nord/Est à appliquer.
+- Marqueur de debug : **croix bleue sur la cible**, **croix rouge sur l'impact visé**, par mission, visibles **60 s** après la fin du tir.
+
+### Added (EN)
+- **In-game wind drift** applied to each mission (wind speed × time of flight × sensitivity), GM **wind sensitivity** slider,
+  wind and estimated drift shown in the app, debug markers for target (blue) and aimed impact (red) kept 60 s.
+
+### Limites connues / Known limitations
+- Sens de la dérive à confirmer en jeu (case « Inverser la direction du vent » dans le préfabriqué si besoin).
+
 ## 0.3.0 — 2026-12-01 « Batterie 155 mm »
 
 ### Ajouté (FR)

@@ -37,6 +37,7 @@ class ARTY_Mission
 
 	// Serveur uniquement
 	int m_iPendingRounds;  // obus pas encore partis (rembourses en cas d'annulation)
+	vector m_vAimPoint;    // point vise reel = cible + derive du vent (calcule au debut du tir)
 	bool m_bReserved;      // obus retires du stock a l'acceptation
 	bool m_bSplashSent;
 

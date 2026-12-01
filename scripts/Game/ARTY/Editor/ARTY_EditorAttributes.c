@@ -208,6 +208,33 @@ class ARTY_DelayEditorAttribute : SCR_BaseValueListEditorAttribute
 }
 
 //------------------------------------------------------------------------------------------------
+//! Curseur : sensibilite au vent de la batterie, en % (0 = pas de derive, 100 = derive maximale).
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class ARTY_WindSensitivityEditorAttribute : SCR_BaseValueListEditorAttribute
+{
+	//------------------------------------------------------------------------------------------------
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		ARTY_FireSupportSystemComponent system = ARTY_EditorAttributeHelper.GetSystem(item);
+		if (!system)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateFloat(Math.Round(system.GetWindSensitivity() * 100));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		ARTY_FireSupportSystemComponent system = ARTY_EditorAttributeHelper.GetSystem(item);
+		if (system)
+			system.SetWindSensitivity(var.GetFloat() / 100.0);
+	}
+}
+
+//------------------------------------------------------------------------------------------------
 //! Case a cocher : marqueur de debug sur la carte a chaque mission.
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
 class ARTY_DebugMarkerEditorAttribute : SCR_BaseEditorAttribute

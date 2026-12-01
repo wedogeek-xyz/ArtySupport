@@ -108,17 +108,19 @@ Les éclats partent en sphère depuis le point d'explosion : au contact du sol, 
 - [x] Testé : puissance, son, portée et performances OK.
 - [ ] Modèle propre à la batterie 155 (pour l'instant même radio + tente que le mortier).
 
-## v0.4.0 — Erreur commune par mission (correction de tir réaliste)
-Aujourd'hui chaque obus a ses propres coordonnées (point uniforme dans le cercle demandé) puis sa propre erreur liée
-à la distance (gaussienne, ×3 dans l'axe du tir) : le groupe d'impacts reste centré sur la cible en moyenne.
-- [ ] Ajouter une **erreur commune à toute la mission** (décalage du point moyen d'impact : calcul, météo, position),
-      tirée **une fois par mission** au début du tir, appliquée à tous ses obus, puis l'erreur individuelle par obus en plus.
-- [ ] Réglage GM par batterie : **« Précision de la batterie »** (écart-type de l'erreur commune, en % de la distance,
-      plus grand dans l'axe du tir que sur le côté). Valeurs par défaut à définir au test (mortier vs 155 mm).
-- [ ] La **correction de tir** (Nord/Est, « Reprendre ») prend alors tout son sens : on observe le groupe d'impacts, on corrige,
-      la mission suivante se recale. Option à étudier : garder la même erreur commune pour les missions successives
-      sur une même cible (sinon chaque mission tire un nouveau décalage et la correction ne converge pas).
-- [ ] Marqueur de debug : afficher aussi le point moyen d'impact réel de la mission (pour vérifier le réglage).
+## v0.4.0 — Dérive due au vent (erreur commune par mission) — CODÉ (à tester)
+Décision (2026-12-01) : l'erreur individuelle par obus existe déjà (cercle demandé + erreur ∝ distance) ; on ajoute
+**seulement une erreur commune à toute la mission, calculée à partir du vent du jeu** (pas d'aléa supplémentaire).
+- [x] Dérive = vitesse du vent × temps de vol × **sensibilité au vent** de la batterie, dans le sens où souffle le vent,
+      calculée au début du tir et appliquée à tous les obus de la mission (`ARTY_Mission.m_vAimPoint`).
+- [x] Vent lu via `ChimeraWorld.GetTimeAndWeatherManager()` : `GetWindSpeed()` (m/s), `GetWindDirection()` (°).
+      Hypothèse : direction = cap VERS lequel souffle le vent (la carte du jeu affiche +180°). Case « Inverser la direction
+      du vent » dans le préfabriqué si le test montre l'inverse.
+- [x] Attribut GM **« Sensibilité au vent (%) »** (0–100, défaut 50 %).
+- [x] Application : « Vent : X m/s vers NE | Dérive estimée : ~Y m vers NE (corriger de … m N, … m E) ».
+- [x] Marqueurs de debug : **croix bleue = cible**, **croix rouge = impact visé** (cible + dérive), par mission, visibles **60 s** après la fin du tir.
+- [x] Correction de tir cohérente : même vent → même dérive → les corrections convergent sans mémoriser de décalage.
+- [ ] Test : vérifier le **sens** de la dérive (régler un vent fort en GM, comparer marqueur/impacts), régler la sensibilité par défaut.
 
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.

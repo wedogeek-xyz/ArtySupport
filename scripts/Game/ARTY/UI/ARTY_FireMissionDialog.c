@@ -305,6 +305,21 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		float radius = GetEditFloat(m_Radius, 0);
 
 		string txt = string.Format("Distance : %1 m   |   Temps de vol : %2 s", Math.Round(dist), Math.Round(tof));
+
+		// Vent et derive estimee (meme calcul que le serveur au moment du tir)
+		float windSpeed, windTowards;
+		if (m_Selected.GetWind(windSpeed, windTowards))
+		{
+			vector drift = m_Selected.ComputeWindDrift(tof);
+			float driftLen = drift.Length();
+			txt += string.Format("\nVent : %1 m/s vers %2", Math.Round(windSpeed * 10) / 10, ARTY_FireSupportSystemComponent.HeadingToCompass(windTowards));
+			if (driftLen >= 1)
+				txt += string.Format("   |   Derive estimee : ~%1 m vers %2 (corriger de %3 m N, %4 m E)",
+					Math.Round(driftLen), ARTY_FireSupportSystemComponent.HeadingToCompass(windTowards),
+					Math.Round(-drift[2]), Math.Round(-drift[0]));
+			else
+				txt += "   |   Derive negligeable";
+		}
 		if (radius > 0 && rounds > 0)
 			txt += string.Format("\nDensite de tir : 1 obus pour %1 m2", Math.Round(Math.PI * radius * radius / rounds));
 		else

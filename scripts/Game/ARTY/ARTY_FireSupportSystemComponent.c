@@ -114,6 +114,13 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	[Attribute("SOUND_SHOT", UIWidgets.EditBox, "Evenement sonore joue au depart de chaque obus (SoundComponent de la batterie)")]
 	protected string m_sShotSoundEvent;
 
+	// --- Derive due au vent (erreur commune a toute la mission) ---
+	[Attribute("0.5", UIWidgets.EditBox, "Sensibilite au vent (0 a 1) : derive = vitesse du vent x temps de vol x sensibilite", category: "Vent")]
+	protected float m_fWindSensitivity;
+
+	[Attribute("0", UIWidgets.CheckBox, "Inverser la direction du vent du jeu (si la derive part a l'oppose du vent observe en test)", category: "Vent")]
+	protected bool m_bInvertWindDirection;
+
 	// --- File de missions ---
 	[Attribute("5", UIWidgets.EditBox, "Delai d'analyse d'une demande (s) : simulation du calcul de tir", category: "Missions")]
 	protected float m_fAnalysisDelay;
@@ -184,6 +191,9 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	protected int m_iRplCallsign;
 
 	[RplProp()]
+	protected float m_fRplWindSensitivity;
+
+	[RplProp()]
 	protected float m_fRplMinRange;
 
 	[RplProp()]
@@ -196,7 +206,9 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	[Attribute("0", UIWidgets.CheckBox, "Debug : poser un marqueur de carte sur la cible pendant chaque mission")]
 	protected bool m_bDebugMarker;
 
-	protected ref SCR_MapMarkerBase m_DebugMarker;
+	protected ref array<ref SCR_MapMarkerBase> m_aDebugMarkers = {}; // marqueurs de debug, toutes missions
+	protected ref array<int> m_aDebugMarkerMissions = {};             // mission de chaque marqueur
+	static const int DEBUG_MARKER_KEEP_MS = 60000;                    // duree d affichage apres la fin du tir
 
 	// --- Etat serveur des missions ---
 	protected ref array<ref ARTY_Mission> m_aMissions = {}; // historique + file, dans l'ordre d'arrivee
@@ -375,6 +387,53 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	// Vent (attribut GM). Lecture : client et serveur. Ecriture : SERVEUR.
+	float GetWindSensitivity() { return m_fRplWindSensitivity; }
+	void SetWindSensitivity(float v) { m_fWindSensitivity = Math.Clamp(v, 0, 1); SyncState(); }
+
+	//------------------------------------------------------------------------------------------------
+	//! Vent actuel du jeu : vitesse (m/s) et cap VERS lequel il souffle (degres, 0 = Nord, 90 = Est).
+	//! Retourne false si le scenario n'a pas de gestionnaire meteo.
+	bool GetWind(out float speed, out float towardsDeg)
+	{
+		ChimeraWorld world = ChimeraWorld.CastFrom(GetGame().GetWorld());
+		if (!world)
+			return false;
+		TimeAndWeatherManagerEntity weather = world.GetTimeAndWeatherManager();
+		if (!weather)
+			return false;
+
+		speed = weather.GetWindSpeed();
+		towardsDeg = weather.GetWindDirection();
+		if (m_bInvertWindDirection)
+			towardsDeg += 180;
+		towardsDeg = Math.Repeat(towardsDeg, 360);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Derive commune de la mission due au vent, pour un temps de vol donne (vecteur horizontal, m).
+	vector ComputeWindDrift(float flightTime)
+	{
+		float speed, towardsDeg;
+		if (!GetWind(speed, towardsDeg))
+			return vector.Zero;
+
+		float rad = towardsDeg * Math.DEG2RAD;
+		float drift = speed * Math.Max(flightTime, 0) * GetWindSensitivity();
+		return Vector(Math.Sin(rad) * drift, 0, Math.Cos(rad) * drift);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! "NE", "S"... a partir d'un cap en degres.
+	static string HeadingToCompass(float deg)
+	{
+		array<string> names = {"N", "NE", "E", "SE", "S", "SO", "O", "NO"};
+		int idx = Math.Round(Math.Repeat(deg, 360) / 45.0);
+		return names[idx % 8];
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Recopie l'etat serveur dans les proprietes repliquees. SERVEUR.
 	protected void SyncState()
 	{
@@ -383,6 +442,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 
 		m_iRplPieces = m_iPieces;
 		m_iRplCallsign = m_iCallsign;
+		m_fRplWindSensitivity = m_fWindSensitivity;
 		m_fRplMinRange = m_fMinRange;
 		m_fRplMaxRange = m_fMaxRange;
 		m_aRplCounts.Clear();
@@ -428,10 +488,10 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Pose un marqueur de carte (visible par tous) sur la cible demandee. SERVEUR.
-	protected void PlaceDebugMarker(vector target, string text)
+	//! Marqueurs de debug d'une mission : croix BLEUE sur la cible demandee, croix ROUGE sur le point
+	//! d'impact vise (cible + derive du vent). Visibles par tous. SERVEUR.
+	protected void PlaceDebugMarkers(int missionId, vector target, vector impact, string targetText, string impactText)
 	{
-		RemoveDebugMarker();
 		if (!m_bDebugMarker)
 			return;
 
@@ -442,33 +502,45 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 			return;
 		}
 
-		m_DebugMarker = new SCR_MapMarkerBase();
-		m_DebugMarker.SetType(SCR_EMapMarkerType.PLACED_CUSTOM);
-		m_DebugMarker.SetIconEntry(SCR_EScenarioFrameworkMarkerCustom.CROSS);
-		m_DebugMarker.SetColorEntry(SCR_EScenarioFrameworkMarkerCustomColor.RED);
-		m_DebugMarker.SetCustomText(text);
-		m_DebugMarker.SetWorldPos(target[0], target[2]);
-		mgr.InsertStaticMarker(m_DebugMarker, false, true); // marqueur serveur, synchronise
+		AddDebugMarker(mgr, missionId, target, SCR_EScenarioFrameworkMarkerCustomColor.BLUE, targetText);
+		AddDebugMarker(mgr, missionId, impact, SCR_EScenarioFrameworkMarkerCustomColor.RED, impactText);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Retrait differe : seulement si aucune nouvelle mission n'a commence entre-temps.
-	protected void RemoveDebugMarkerOfMission(int missionId)
+	protected void AddDebugMarker(SCR_MapMarkerManagerComponent mgr, int missionId, vector pos, SCR_EScenarioFrameworkMarkerCustomColor color, string text)
 	{
-		if (m_iFiringMissionId == 0 || m_iFiringMissionId == missionId)
-			RemoveDebugMarker();
+		SCR_MapMarkerBase marker = new SCR_MapMarkerBase();
+		marker.SetType(SCR_EMapMarkerType.PLACED_CUSTOM);
+		marker.SetIconEntry(SCR_EScenarioFrameworkMarkerCustom.CROSS);
+		marker.SetColorEntry(color);
+		marker.SetCustomText(text);
+		marker.SetWorldPos(pos[0], pos[2]);
+		mgr.InsertStaticMarker(marker, false, true); // marqueur serveur, synchronise
+
+		m_aDebugMarkers.Insert(marker);
+		m_aDebugMarkerMissions.Insert(missionId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Retire les marqueurs d'une mission (missionId <= 0 : tous). SERVEUR.
+	protected void RemoveDebugMarkersOfMission(int missionId)
+	{
+		SCR_MapMarkerManagerComponent mgr = SCR_MapMarkerManagerComponent.GetInstance();
+		for (int i = m_aDebugMarkers.Count() - 1; i >= 0; i--)
+		{
+			if (missionId > 0 && m_aDebugMarkerMissions[i] != missionId)
+				continue;
+			if (mgr && m_aDebugMarkers[i])
+				mgr.RemoveStaticMarker(m_aDebugMarkers[i]);
+			m_aDebugMarkers.Remove(i);
+			m_aDebugMarkerMissions.Remove(i);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void RemoveDebugMarker()
 	{
-		if (!m_DebugMarker)
-			return;
-
-		SCR_MapMarkerManagerComponent mgr = SCR_MapMarkerManagerComponent.GetInstance();
-		if (mgr)
-			mgr.RemoveStaticMarker(m_DebugMarker);
-		m_DebugMarker = null;
+		RemoveDebugMarkersOfMission(0);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -554,7 +626,8 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 		{
 			// Les salves programmees verifient m_iFiringMissionId : elles seront ignorees
 			m_iFiringMissionId = 0;
-			RemoveDebugMarker();
+			// Des obus deja partis peuvent encore tomber : on garde ses marqueurs 60 s
+			GetGame().GetCallqueue().CallLater(RemoveDebugMarkersOfMission, DEBUG_MARKER_KEEP_MS, false, mission.m_iId);
 			StartReorganization();
 		}
 
@@ -615,7 +688,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 		GetGame().GetCallqueue().Remove(SpawnEffect);
 		GetGame().GetCallqueue().Remove(SpawnAndDetonate);
 		GetGame().GetCallqueue().Remove(DetonateSubmunition);
-		GetGame().GetCallqueue().Remove(RemoveDebugMarkerOfMission);
+		GetGame().GetCallqueue().Remove(RemoveDebugMarkersOfMission);
 		if (Replication.IsServer())
 			RemoveDebugMarker();
 	}
@@ -811,12 +884,21 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 		float flightTime = dist / Math.Max(stock.m_fAvgSpeed, 1);
 		int salvos = Math.Ceil(mission.m_iRounds / (float)Math.Max(m_iPieces, 1));
 
+		// Erreur commune a toute la mission : derive due au vent au moment du tir
+		vector drift = ComputeWindDrift(flightTime);
+		mission.m_vAimPoint = mission.m_vTarget + drift;
+		mission.m_vAimPoint[1] = GetGame().GetWorld().GetSurfaceY(mission.m_vAimPoint[0], mission.m_vAimPoint[2]);
+
 		NotifyRequester(mission, string.Format("SHOT - %1, distance %2 m, temps de vol %3 s",
 			mission.GetSummary(), Math.Round(dist), Math.Round(flightTime)));
 
-		// Debug : marqueur sur la cible, avec la grille et la duree estimee de la mission
+		// Debug : croix bleue sur la cible, croix rouge sur le point d'impact vise (cible + derive du vent)
 		float missionDuration = flightTime + (salvos - 1) * m_fReloadTime;
-		PlaceDebugMarker(mission.m_vTarget, string.Format("ARTY %1 #%2 | %3 | ~%4 s", GetName(), mission.m_iId, mission.GetGrid(), Math.Round(missionDuration)));
+		string targetText = string.Format("CIBLE %1 #%2 | %3", GetName(), mission.m_iId, mission.GetGrid());
+		string impactText = string.Format("IMPACT #%1 | derive %2 m vers %3 | ~%4 s",
+			mission.m_iId, Math.Round(drift.Length()),
+			HeadingToCompass(Math.Atan2(drift[0], drift[2]) * Math.RAD2DEG), Math.Round(missionDuration));
+		PlaceDebugMarkers(mission.m_iId, mission.m_vTarget, mission.m_vAimPoint, targetText, impactText);
 
 		int remaining = mission.m_iRounds;
 		for (int s = 0; s < salvos; s++)
@@ -862,7 +944,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 			{
 				// Chaque piece tire avec un petit decalage aleatoire
 				int jitterMs = Math.RandomFloat(0, m_fSalvoSpread) * 1000;
-				vector impact = ComputeImpactPoint(mission.m_vTarget, mission.m_fRadius);
+				vector impact = ComputeImpactPoint(mission.m_vAimPoint, mission.m_fRadius);
 				if (stock.m_eType == ARTY_EAmmoType.ILLUM)
 				{
 					// Eclairant : on fait apparaitre directement la fusee sous parachute en altitude
@@ -892,8 +974,8 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 			m_iFiringMissionId = 0;
 			NotifyRequester(mission, "Fin de mission");
 
-			// Le marqueur reste encore 15 s, le temps que les derniers obus tombent
-			GetGame().GetCallqueue().CallLater(RemoveDebugMarkerOfMission, 15000, false, missionId);
+			// Les marqueurs restent encore 60 s apres la derniere salve
+			GetGame().GetCallqueue().CallLater(RemoveDebugMarkersOfMission, DEBUG_MARKER_KEEP_MS, false, missionId);
 
 			StartReorganization();
 			TrimHistory();

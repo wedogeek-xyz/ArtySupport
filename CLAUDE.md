@@ -37,7 +37,7 @@ Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit gr
 | `prefabs/ARTY/ARTY_FireTablet.et` | Tablette (GUID `EBD4D8AA421E26E1`), héritée de `BallisticTable_US.et` |
 | `Configs/ARTY/ARTY_Dialogs.conf` | Preset de la fenêtre (GUID `D56E053B62ECA054`), tag `FIRE_MISSION` |
 | `UI/layouts/ARTY/ARTY_FireMissionContent.layout` | Contenu de la fenêtre (GUID `186FECA041E85FF7`) |
-| `Configs/Editors/AttributeLists/ARTY_AttributeList.conf` | Liste d'attributs GM (catégorie Vehicle.conf) |
+| `Configs/Editors/AttributeLists/ARTY_AttributeList.conf` | Liste d'attributs GM, rangée en 3 onglets (`Configs/Editors/AttributeCategories/ARTY_Category_{Battery,Config,Debug}.conf`) avec séparateurs (`UI/layouts/ARTY/ARTY_Separator_*.layout`, titre en dur, sans composant) |
 | `Configs/Editors/PlaceableEntities/ARTY_PlaceableEntities.conf` | Registre GM (batterie + tablette) |
 | `prefabs/Editor/Modes/EditorModeEdit.et` | Surcharge : ajoute notre registre et notre liste d'attributs |
 | `Configs/System/chimeraInputCommon.conf` | Surcharge : action `ARTY_OpenFireMission` (Ctrl+P) |

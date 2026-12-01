@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{A73EFF54BB3E578A}Configs/Editors/AttributeCategories/ARTY_Category_Battery.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+ }
+}

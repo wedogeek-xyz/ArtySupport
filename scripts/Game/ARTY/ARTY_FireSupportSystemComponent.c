@@ -194,6 +194,9 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	protected float m_fRplWindSensitivity;
 
 	[RplProp()]
+	protected bool m_bRplInvertWind;
+
+	[RplProp()]
 	protected float m_fRplMinRange;
 
 	[RplProp()]
@@ -214,6 +217,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	protected ref array<ref ARTY_Mission> m_aMissions = {}; // historique + file, dans l'ordre d'arrivee
 	protected int m_iNextMissionId = 1;
 	protected int m_iFiringMissionId;   // mission en preparation / en tir (0 = aucune)
+	protected int m_iShooterPlayerId;   // joueur demandeur de la derniere mission tiree (tireur des obus)
 	protected ARTY_EBatteryState m_eState = ARTY_EBatteryState.IDLE;
 
 	//------------------------------------------------------------------------------------------------
@@ -389,6 +393,8 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	// Vent (attribut GM). Lecture : client et serveur. Ecriture : SERVEUR.
 	float GetWindSensitivity() { return m_fRplWindSensitivity; }
+	bool GetInvertWind() { return m_bRplInvertWind; }
+	void SetInvertWind(bool v) { m_bInvertWindDirection = v; SyncState(); }
 	void SetWindSensitivity(float v) { m_fWindSensitivity = Math.Clamp(v, 0, 1); SyncState(); }
 
 	//------------------------------------------------------------------------------------------------
@@ -405,7 +411,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 
 		speed = weather.GetWindSpeed();
 		towardsDeg = weather.GetWindDirection();
-		if (m_bInvertWindDirection)
+		if (m_bRplInvertWind)
 			towardsDeg += 180;
 		towardsDeg = Math.Repeat(towardsDeg, 360);
 		return true;
@@ -443,6 +449,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 		m_iRplPieces = m_iPieces;
 		m_iRplCallsign = m_iCallsign;
 		m_fRplWindSensitivity = m_fWindSensitivity;
+		m_bRplInvertWind = m_bInvertWindDirection;
 		m_fRplMinRange = m_fMinRange;
 		m_fRplMaxRange = m_fMaxRange;
 		m_aRplCounts.Clear();
@@ -877,6 +884,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 		}
 
 		mission.m_eStatus = ARTY_EMissionStatus.FIRING;
+		m_iShooterPlayerId = mission.m_iRequesterId; // le demandeur devient le tireur des obus
 		if (mission.m_fBurstHeight <= 0)
 			mission.m_fBurstHeight = stock.m_fBurstHeight;
 
@@ -1181,7 +1189,10 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 			return;
 
 		BaseTriggerComponent trigger = BaseTriggerComponent.Cast(warhead.FindComponent(BaseTriggerComponent));
-		if (trigger)
+		IEntity shooter = GetCurrentShooter();
+		if (trigger && shooter)
+			trigger.OnUserTriggerOverrideInstigator(warhead, Instigator.CreateInstigator(shooter));
+		else if (trigger)
 			trigger.OnUserTrigger(warhead);
 		else
 			Print("[ARTY] La charge n'a pas de BaseTriggerComponent : " + prefab, LogLevel.WARNING);
@@ -1245,10 +1256,29 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 		if (!shell)
 			return;
 
+		// Tireur = joueur qui a demande la mission : l'IA reconnait alors des explosions ENNEMIES
+		// (sinon elle les ignore), et les degats lui sont attribues.
+		IEntity shooter = GetCurrentShooter();
+		if (shooter)
+		{
+			BaseProjectileComponent projectile = BaseProjectileComponent.Cast(shell.FindComponent(BaseProjectileComponent));
+			if (projectile)
+				projectile.SetInstigator(Instigator.CreateInstigator(shooter));
+		}
+
 		ProjectileMoveComponent move = ProjectileMoveComponent.Cast(shell.FindComponent(ProjectileMoveComponent));
 		if (move)
-			move.Launch(dir, vector.Zero, 1.0, shell, null, null, null, null);
+			move.Launch(dir, vector.Zero, 1.0, shell, shooter, null, null, null);
 		else
 			Print("[ARTY] Le prefab n'a pas de ProjectileMoveComponent : " + prefab, LogLevel.WARNING);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Personnage du joueur qui a demande la mission en cours de tir (null si aucun / mort / test GM). SERVEUR.
+	protected IEntity GetCurrentShooter()
+	{
+		if (m_iShooterPlayerId <= 0)
+			return null;
+		return GetGame().GetPlayerManager().GetPlayerControlledEntity(m_iShooterPlayerId);
 	}
 }

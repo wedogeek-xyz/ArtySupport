@@ -122,6 +122,25 @@ Décision (2026-12-01) : l'erreur individuelle par obus existe déjà (cercle de
 - [x] Correction de tir cohérente : même vent → même dérive → les corrections convergent sans mémoriser de décalage.
 - [ ] Test : vérifier le **sens** de la dérive (régler un vent fort en GM, comparer marqueur/impacts), régler la sensibilité par défaut.
 
+## Réaction de l'IA aux tirs — CODÉ (à tester)
+Constat : l'IA ne se mettait pas à couvert. `SCR_AIDangerReaction_Explosion` ignore une explosion dont l'auteur n'est pas
+une faction ennemie ; nos obus apparaissaient sans tireur → explosions considérées « amies ».
+- [x] **Tireur = joueur demandeur** : `Launch(..., gunner = personnage du joueur)` + `SetInstigator` sur le projectile,
+      `OnUserTriggerOverrideInstigator` pour les sous-munitions. L'IA ennemie réagit (menace ↑ : à terre / à couvert, < 100 m),
+      dégâts et éliminations attribués au joueur. Missions sans demandeur (test GM) : pas de tireur (comportement d'avant).
+- [ ] Test : IA ennemie qui se plaque / s'abrite sous les impacts ; vérifier qu'une IA ALLIÉE du demandeur réagit aussi
+      (sinon elle ignore toujours les obus « amis » qui lui tombent dessus).
+- [ ] Option écartée pour l'instant : **zone dangereuse** (`SCR_AIDangerEvent_UnsafeArea` via
+      `GetGame().GetAIWorld().RequestBroadcastDangerEvent`) pour que l'IA évacue la zone pilonnée.
+
+## Fenêtre d'attributs GM réorganisée — CODÉ (à tester)
+- [x] 3 onglets (catégories maison) : **Batterie** (indicatif, pièces, stocks), **Configuration** (distances, temps, vent),
+      **Debug** (marqueurs, inversion du vent) — `Configs/Editors/AttributeCategories/ARTY_Category_*.conf`.
+- [x] Séparateurs titrés (Stocks, Distances, Temps, Vent) : attribut `ARTY_SeparatorEditorAttribute` + une mise en page
+      sans composant par titre (`UI/layouts/ARTY/ARTY_Separator_*.layout`) — le jeu n'appelle le composant d'UI que s'il existe.
+- [x] « Inverser la direction du vent » devient un attribut GM (onglet Debug), répliqué pour l'estimation côté joueur.
+- [ ] Test : onglets, icônes, séparateurs (sinon repli : préfixer les noms « Distances · … »).
+
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.
 - [ ] Raccourci modifiable dans les options (`keyBindingMenu.conf`, modèle : `D:\dev\src\MedicalMenu`).

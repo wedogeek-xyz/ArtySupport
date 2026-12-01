@@ -235,6 +235,63 @@ class ARTY_WindSensitivityEditorAttribute : SCR_BaseValueListEditorAttribute
 }
 
 //------------------------------------------------------------------------------------------------
+//! Separateur visuel (titre + trait) dans la fenetre d'attributs. Aucune valeur : il n'apparait
+//! que sur une batterie, et sa mise en page (ARTY_Separator_*.layout) porte le titre en dur.
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class ARTY_SeparatorEditorAttribute : SCR_BaseEditorAttribute
+{
+	//------------------------------------------------------------------------------------------------
+	override bool BoolAllowDuplicate()
+	{
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool IsSerializable()
+	{
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		if (!ARTY_EditorAttributeHelper.GetSystem(item))
+			return null;
+		return SCR_BaseEditorAttributeVar.CreateBool(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+//! Case a cocher : inverser la direction du vent du jeu (si la derive part du mauvais cote).
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class ARTY_InvertWindEditorAttribute : SCR_BaseEditorAttribute
+{
+	//------------------------------------------------------------------------------------------------
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		ARTY_FireSupportSystemComponent system = ARTY_EditorAttributeHelper.GetSystem(item);
+		if (!system)
+			return null;
+		return SCR_BaseEditorAttributeVar.CreateBool(system.GetInvertWind());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+		ARTY_FireSupportSystemComponent system = ARTY_EditorAttributeHelper.GetSystem(item);
+		if (system)
+			system.SetInvertWind(var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
 //! Case a cocher : marqueur de debug sur la carte a chaque mission.
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
 class ARTY_DebugMarkerEditorAttribute : SCR_BaseEditorAttribute

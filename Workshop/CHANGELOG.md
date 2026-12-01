@@ -1,5 +1,25 @@
 # Changelog — ArtySupport
 
+## 0.5.0 — 2026-12-01 « Attributs GM en onglets, réaction de l'IA »
+
+### Modifié (FR)
+- **Fenêtre d'attributs GM de la batterie réorganisée en 3 onglets** :
+  - **Batterie** : indicatif, pièces, stocks ;
+  - **Configuration** : distances (portée min/max), temps (analyse, préparation, réorganisation), vent (sensibilité) ;
+  - **Debug** : marqueurs de debug, inversion de la direction du vent.
+  Séparateurs titrés (Stocks, Distances, Temps, Vent) et libellés raccourcis.
+- **« Inverser la direction du vent »** devient réglable en GM (avant : seulement dans le préfabriqué).
+- **Réaction de l'IA** : les obus et sous-munitions ont maintenant pour tireur le joueur qui a demandé la mission.
+  L'IA ennemie reconnaît les explosions comme ennemies (elle les ignorait) et les dégâts sont attribués au joueur.
+
+### Changed (EN)
+- Battery GM attributes split into **3 tabs** (Battery, Configuration, Debug) with titled separators; wind direction inversion
+  is now a GM attribute.
+- Rounds now have the requesting player as shooter: enemy AI reacts to the explosions, damage is credited to the player.
+
+### Limites connues / Known limitations
+- Réaction de l'IA à confirmer en jeu (mise à couvert sous les impacts).
+
 ## 0.4.0 — 2026-12-01 « Dérive due au vent »
 
 ### Ajouté (FR)

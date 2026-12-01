@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{A6EBFB07512424E9}Configs/Editors/AttributeCategories/ARTY_Category_Debug.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+ }
+}

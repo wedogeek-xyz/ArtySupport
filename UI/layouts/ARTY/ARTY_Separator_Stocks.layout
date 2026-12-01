@@ -1,0 +1,45 @@
+FrameWidgetClass {
+ Name "ARTY_Separator_Stocks"
+ {
+  VerticalLayoutWidgetClass "{6AFC190000000002}" {
+   Name "SeparatorLayout"
+   Slot FrameWidgetSlot "{6AFC190000000003}" {
+    SizeX 800
+    OffsetRight -800
+    SizeY 0
+    OffsetBottom 0
+    SizeToContent 1
+   }
+   {
+    TextWidgetClass "{6AFC190000000004}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+     Name "SeparatorTitle"
+     Slot LayoutSlot "{6AFC190000000005}" {
+      HorizontalAlign 3
+      Padding 8 14 8 2
+     }
+     Color 0.761 0.386 0.08 1
+     Text "Stocks"
+    }
+    SizeLayoutWidgetClass "{6AFC190000000006}" {
+     Name "SeparatorLineSize"
+     Slot LayoutSlot "{6AFC190000000007}" {
+      HorizontalAlign 3
+      Padding 8 0 8 6
+     }
+     AllowHeightOverride 1
+     HeightOverride 2
+     {
+      ImageWidgetClass "{6AFC190000000008}" {
+       Name "SeparatorLine"
+       Slot AlignableSlot "{6AFC190000000009}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.761 0.386 0.08 0.6
+      }
+     }
+    }
+   }
+  }
+ }
+}

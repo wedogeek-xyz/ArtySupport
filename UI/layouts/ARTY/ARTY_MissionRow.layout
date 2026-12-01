@@ -1,0 +1,118 @@
+HorizontalLayoutWidgetClass {
+ Name "ARTY_MissionRow"
+ Slot LayoutSlot "{6AFD000000000201}" {
+  HorizontalAlign 3
+  Padding 0 2 0 2
+ }
+ {
+  TextWidgetClass "{6AFD000000000203}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+   Name "Id"
+   Slot LayoutSlot "{6AFD000000000202}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    SizeMode Fill
+    FillWeight 1
+    Padding 4 0 4 0
+   }
+   Text ""
+  }
+  TextWidgetClass "{6AFD000000000205}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+   Name "Desc"
+   Slot LayoutSlot "{6AFD000000000204}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    SizeMode Fill
+    FillWeight 6
+    Padding 0 0 4 0
+   }
+   Text ""
+  }
+  TextWidgetClass "{6AFD000000000207}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+   Name "Status"
+   Slot LayoutSlot "{6AFD000000000206}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    SizeMode Fill
+    FillWeight 3
+    Padding 0 0 4 0
+   }
+   Text ""
+  }
+  ButtonWidgetClass "{6AFD000000000209}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+   Name "Stop"
+   Slot LayoutSlot "{6AFD000000000208}" {
+    VerticalAlign 1
+    Padding 0 0 4 0
+   }
+   components {
+    SCR_ButtonTextComponent "{5548F0143AE99095}" {
+     m_BackgroundDefault 0.75 0.2 0.15 0.55
+     m_BackgroundHovered 0.75 0.2 0.15 0.9
+     m_BackgroundClicked 0.75 0.2 0.15 1
+     m_sText "Stop"
+    }
+   }
+   {
+    SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+     Prefab "{5548EB41A8E48247}"
+     AllowWidthOverride 1
+     WidthOverride 80
+     AllowHeightOverride 1
+     HeightOverride 34
+     {
+      OverlayWidgetClass "{5548EB41A8E48245}" {
+       Prefab "{5548EB41A8E48245}"
+       {
+        TextWidgetClass "{5548F014E72FB9DA}" {
+         Prefab "{5548F014E72FB9DA}"
+         Slot OverlayWidgetSlot "{55708DE55528756B}" {
+          HorizontalAlign 1
+          VerticalAlign 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+  ButtonWidgetClass "{6AFD00000000020B}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+   Name "Resume"
+   Slot LayoutSlot "{6AFD00000000020A}" {
+    VerticalAlign 1
+    Padding 0 0 4 0
+   }
+   components {
+    SCR_ButtonTextComponent "{5548F0143AE99095}" {
+     m_BackgroundDefault 0.35 0.38 0.32 0.55
+     m_BackgroundHovered 0.35 0.38 0.32 0.9
+     m_BackgroundClicked 0.35 0.38 0.32 1
+     m_sText "Reprendre"
+    }
+   }
+   {
+    SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+     Prefab "{5548EB41A8E48247}"
+     AllowWidthOverride 1
+     WidthOverride 120
+     AllowHeightOverride 1
+     HeightOverride 34
+     {
+      OverlayWidgetClass "{5548EB41A8E48245}" {
+       Prefab "{5548EB41A8E48245}"
+       {
+        TextWidgetClass "{5548F014E72FB9DA}" {
+         Prefab "{5548F014E72FB9DA}"
+         Slot OverlayWidgetSlot "{55708DE55528756B}" {
+          HorizontalAlign 1
+          VerticalAlign 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,80 @@
+HorizontalLayoutWidgetClass {
+ Name "ARTY_BatteryRow"
+ Slot LayoutSlot "{6AFD000000000101}" {
+  HorizontalAlign 3
+  Padding 0 4 0 4
+ }
+ {
+  TextWidgetClass "{6AFD000000000103}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+   Name "Ident"
+   Slot LayoutSlot "{6AFD000000000102}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    SizeMode Fill
+    FillWeight 3
+    Padding 4 0 8 0
+   }
+   Text ""
+  }
+  TextWidgetClass "{6AFD000000000105}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+   Name "Stocks"
+   Slot LayoutSlot "{6AFD000000000104}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    SizeMode Fill
+    FillWeight 3
+    Padding 0 0 8 0
+   }
+   Text ""
+  }
+  TextWidgetClass "{6AFD000000000107}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+   Name "State"
+   Slot LayoutSlot "{6AFD000000000106}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    SizeMode Fill
+    FillWeight 3
+    Padding 0 0 8 0
+   }
+   Text ""
+  }
+  ButtonWidgetClass "{6AFD000000000109}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+   Name "View"
+   Slot LayoutSlot "{6AFD000000000108}" {
+    VerticalAlign 1
+    Padding 0 0 4 0
+   }
+   components {
+    SCR_ButtonTextComponent "{5548F0143AE99095}" {
+     m_BackgroundDefault 0.761 0.386 0.08 0.55
+     m_BackgroundHovered 0.761 0.386 0.08 0.9
+     m_BackgroundClicked 0.761 0.386 0.08 1
+     m_sText "Voir"
+    }
+   }
+   {
+    SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+     Prefab "{5548EB41A8E48247}"
+     AllowWidthOverride 1
+     WidthOverride 100
+     AllowHeightOverride 1
+     HeightOverride 34
+     {
+      OverlayWidgetClass "{5548EB41A8E48245}" {
+       Prefab "{5548EB41A8E48245}"
+       {
+        TextWidgetClass "{5548F014E72FB9DA}" {
+         Prefab "{5548F014E72FB9DA}"
+         Slot OverlayWidgetSlot "{55708DE55528756B}" {
+          HorizontalAlign 1
+          VerticalAlign 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

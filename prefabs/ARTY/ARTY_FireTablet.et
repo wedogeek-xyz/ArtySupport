@@ -1,0 +1,25 @@
+GameEntity : "{6113990D163E5249}Prefabs/Items/Equipment/BallisticTable/BallisticTable_US.et" {
+ ID "6AFC0F00000000A1"
+ components {
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "Tablette PC de tir"
+     Description "Ctrl+P : ouvrir l'application de demande d'appui feu."
+    }
+   }
+  }
+  ARTY_FireTabletComponent "{6AFC0F0000000001}" {
+  }
+  SCR_EditableEntityComponent "{6AFC0F0000000002}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AFC0F0000000003}" {
+    Name "Tablette PC de tir"
+    m_Image "{47271B32C8B7A79D}UI/Textures/ARTY/ARTY_Tablet_Preview.edds"
+    m_aAuthoredLabels {
+     ENTITYTYPE_SYSTEM
+    }
+   }
+   m_Flags PLACEABLE
+  }
+ }
+}

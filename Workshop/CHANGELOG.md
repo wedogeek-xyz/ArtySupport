@@ -1,0 +1,84 @@
+# Changelog — ArtySupport
+
+## 0.2.0 — 2026-11-30 « Batterie de mortier, file de missions, nouvelle interface »
+
+### Ajouté (FR)
+- **File de missions** par batterie : on peut empiler des demandes même pendant un tir, elles sont exécutées l'une après l'autre.
+  - Chaque demande a un **numéro** (#1, #2…) et passe par : *En analyse* (≈5 s) → *En attente* (obus réservés) ou *Refusée* (motif)
+    → *Préparation* (≈6 s) → *En cours* → *Terminée*, puis la batterie se **réorganise** (5 à 10 s) avant la mission suivante.
+  - **5 missions en attente** maximum par batterie ; **historique des 20 dernières** missions.
+  - **Stop** sur n'importe quelle mission en analyse, en attente ou en cours (tout porteur de tablette) : les obus non tirés sont rendus au stock.
+- **Nouvelle interface « ArtySupportApps »** à deux pages :
+  - **Liste des batteries** : nom, type, pièces, position, stocks, portée, état (Disponible / Mission en cours / En réorganisation), missions en attente, bouton **Voir**.
+  - **Détail d'une batterie** : formulaire de demande (munition, nombre, dispersion, grille, correction N/E, hauteur d'ouverture seulement pour sous-munitions/éclairant),
+    infos en direct (distance, temps de vol, **densité de tir**, alerte hors de portée), **tableau des missions** avec statuts en couleur, **Stop** et **Reprendre**.
+  - La fenêtre reste ouverte après une demande pour suivre la mission.
+- **Indicatif de batterie** (Alpha → Zulu) choisi en GM ; le premier indicatif libre est attribué automatiquement à la pose.
+- **Portée minimale / maximale** réglables en GM, par batterie, quelle que soit la munition.
+- **Délais réglables en GM** : analyse, préparation, réorganisation min/max.
+- **Images** de la batterie et de la tablette dans le navigateur du Game Master.
+- **Son des départs** : chaque pièce fait entendre le coup de départ du mortier M252 depuis la position de la batterie,
+  pour tous les joueurs (délai du son avec la distance géré par le moteur).
+
+### Modifié (FR)
+- **Sous-munitions beaucoup plus efficaces** : charges à fragmentation de grenade M67 (400 éclats) qui explosent à 0,8 m du sol
+  après un temps de chute réaliste, au lieu de grenades 40 mm qui explosaient au contact (la moitié des éclats partait dans le sol).
+  Explosion d'ouverture en l'air et explosions des sous-munitions visibles et audibles par tous.
+- La batterie s'appelle désormais **« Batterie de mortier »** (préparation de la future batterie 155 mm) et affiche un **type**.
+- Modèle : poste radio sous une **tente de commandement**.
+- Messages préfixés par le numéro de mission (« #3 Mission ACCEPTÉE - position 2 dans la file »).
+- La portée n'est plus définie par munition mais par batterie.
+
+### Added (EN)
+- Per-battery **mission queue** (analysis → queued with reserved rounds / refused → preparing → firing → done, then reorganization),
+  mission IDs, max 5 queued, 20-mission history, **Stop** any active mission (unfired rounds refunded).
+- New two-page **ArtySupportApps** UI: battery list (state, stocks, range, position) and battery detail (request form with live
+  distance / time of flight / fire density, missions table with colored statuses, Stop and Resume).
+- GM-selectable battery **callsign** (auto-assigned), GM **min/max range**, GM **delays**, GM browser **thumbnails**.
+
+- Battery **firing sound** (M252 shot) heard by everyone from the battery position.
+
+### Changed (EN)
+- Battery renamed **"Mortar battery"** with a battery type; radio station now inside a **command tent**; range is per battery.
+- **Much stronger cluster rounds**: M67 fragmentation charges detonating 0.8 m above ground, with visible/audible explosions.
+
+### Corrigé / Fixed
+- Multijoueur : renvoi `REPLICATION / SYSTEM_FAILURE` en posant la tablette (identifiant d'entité manquant).
+- Serveur dédié : liste des batteries vide quand on est loin de la batterie (streaming réseau désactivé pour la batterie).
+- Mod publié : attributs GM de la batterie inopérants (fichier d'enregistrement de la liste d'attributs manquant).
+- Multiplayer kick when placing the tablet; empty battery list on dedicated servers when far away; GM attributes missing in the published mod.
+
+### Limites connues / Known limitations
+- Testé en solo / hébergement local dans le Workbench ; **test à 2 joueurs / serveur dédié à faire**.
+- Conversion grille → position vérifiée sur Everon et Arland.
+- Pas encore de batterie 155 mm (prévue en 0.3.0).
+
+## 0.1.0 — 2026-11-30 (première version / first release)
+
+### Ajouté (FR)
+- **Batterie d'artillerie simulée** posable depuis le Game Master (poste radio R-123M). Une batterie = N pièces du même type.
+- **Attributs GM** de la batterie : nombre de pièces, portée minimale et maximale, stock par type d'obus, marqueur de debug.
+- **4 types d'obus** : HE mortier (M821), fumigène (M819), éclairant (fusée sous parachute) et obus à sous-munitions (ouverture en l'air, rayon calculé depuis la hauteur d'ouverture).
+- **Tir réaliste** : vrais projectiles du jeu, dispersion = zone choisie + erreur proportionnelle à la distance (ellipse dans l'axe du tir), salves selon le nombre de pièces, décalage aléatoire entre les pièces, temps de vol simulé.
+- **Application « PC de tir »** : choix de la batterie et de la munition, grille 8/10 chiffres, correction Nord/Est, nombre d'obus, rayon de zone, hauteur d'ouverture, récapitulatif des stocks, distance / portée / temps de vol en direct.
+- **Messages de mission** : SHOT (temps de vol), SPLASH, fin de mission, refus motivés (stock, portée, batterie occupée).
+- **Annulation de mission** : les obus non tirés sont rendus au stock.
+- **Tablette PC de tir** (objet d'inventaire, posable en GM) : **Ctrl+P** ouvre l'application si la tablette est dans l'inventaire. L'action « Ouvrir le PC de tir » est aussi disponible sur la batterie.
+- **Mémorisation de la saisie** entre deux ouvertures (correction de tir facilitée).
+- **Marqueur de debug** (option GM) : croix rouge sur la carte à la cible, avec grille et durée estimée.
+- Stocks, pièces et portées **synchronisés** pour tous les joueurs.
+
+### Added (EN)
+- GM-placeable simulated artillery battery (R-123M radio station). One battery = N guns of the same type.
+- GM attributes: number of guns, min/max range, stock per round type, debug marker.
+- 4 round types: mortar HE (M821), smoke (M819), illumination (parachute flare), cluster (airburst, radius derived from burst height).
+- Real game projectiles, dispersion = chosen area + range-based error, salvos by number of guns, staggered guns, simulated time of flight.
+- "Fire Direction" app: battery/round selection, 8/10-digit grid, N/E correction, rounds, area radius, burst height, live stock/range/time-of-flight info.
+- Mission feedback (SHOT / SPLASH / end), mission cancel with refund of unfired rounds.
+- Fire tablet item (GM-placeable): Ctrl+P opens the app when carried. Action on the battery as well.
+- Inputs remembered between uses, debug map marker, replicated state.
+
+### Limites connues / Known limitations
+- Testé en solo / hébergement local dans le Workbench ; serveur dédié pas encore testé.
+- La conversion grille → position suppose que la grille de la carte correspond aux coordonnées du monde (à vérifier carte par carte avec le marqueur de debug).
+- Pas encore de batterie 155 mm.

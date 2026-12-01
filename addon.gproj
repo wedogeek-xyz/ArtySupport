@@ -1,0 +1,8 @@
+GameProject {
+ ID "ArtySupport"
+ GUID "6AFB1456EC99EB05"
+ TITLE "ArtySupport"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+}

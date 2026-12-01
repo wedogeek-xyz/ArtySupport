@@ -1,0 +1,96 @@
+GenericEntity {
+ ID "6AFB1B639E9F25EF"
+ components {
+  ARTY_FireSupportSystemComponent "{6AFB1B62989B68BD}" {
+   m_iPieces 3
+   m_aStocks {
+    ARTY_AmmoStock "{6AFB1B62989B68C1}" {
+     m_sProjectilePrefab "{38BAE094333E31BF}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_HE_M821.et"
+     m_iCount 50
+    }
+    ARTY_AmmoStock "{6AFC0A1E00000011}" {
+     m_eType SMOKE
+     m_sProjectilePrefab "{F7807293E94D3C88}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_Smoke_M819.et"
+     m_iCount 20
+    }
+    ARTY_AmmoStock "{6AFC0A1E00000012}" {
+     m_eType ILLUM
+     m_sProjectilePrefab "{863D1FE82506BD56}Prefabs/Weapons/Ammo/FlareEffect_81mm_M853A1_White.et"
+     m_iCount 10
+     m_fBurstHeight 75
+    }
+    ARTY_AmmoStock "{6AFC0A1E00000013}" {
+     m_eType CLUSTER
+     m_iCount 10
+     m_fRadiusPerHeight 0.6
+     m_iSubmunitions 30
+     m_sSubmunitionPrefab "{9C7B7B7ECDC3A596}Prefabs/Weapons/Warheads/Warhead_Grenade_M67.et"
+     m_bSubmunitionAsWarhead 1
+     m_fSubmunitionBurstHeight 0.8
+     m_sSubmunitionParticle "{5592BC9B67C60D16}Particles/Weapon/Explosion_RGD5.ptc"
+     m_sBurstParticle "{5592BC9B67C60D16}Particles/Weapon/Explosion_RGD5.ptc"
+    }
+   }
+  }
+  MeshObject "{6AFB1B6282296A00}" {
+   Object "{DBE3AEFE90AC25D0}Assets/Props/Military/Radios/RadioStation_R123M_01.xob"
+  }
+  SCR_EditableEntityComponent "{6AFB1B637FCCF54E}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AFB1B631E5D9EE9}" {
+    Name "Batterie de mortier"
+    m_Image "{A99F3733ECBA084E}UI/Textures/ARTY/ARTY_Battery_Preview.edds"
+    m_aAuthoredLabels {
+     ENTITYTYPE_SYSTEM
+    }
+   }
+   m_Flags PLACEABLE
+  }
+  RigidBody "{6AFC0D0000000010}" {
+   Mass 100
+   ResponseIndex "SmallDestructible"
+   ModelGeometry 1
+   Static 1
+  }
+  ActionsManagerComponent "{6AFC0D0000000001}" {
+   ActionContexts {
+    UserActionContext "{6AFC0D0000000002}" {
+     ContextName "ARTY_PC"
+     Position PointInfo "{6AFC0D0000000003}" {
+      Offset 0 0.3 0
+     }
+     Radius 2
+    }
+   }
+   additionalActions {
+    ARTY_OpenFireMissionAction "{6AFC0D0000000004}" {
+     ParentContextList {
+      "ARTY_PC"
+     }
+     UIInfo UIInfo "{6AFC0D0000000005}" {
+      Name "Ouvrir le PC de tir"
+     }
+    }
+   }
+  }
+  SignalsManagerComponent "{6AFC150000000002}" {
+  }
+  SoundComponent "{6AFC150000000001}" {
+   Filenames {
+    "{BAFA286ACB945CF7}Sounds/Weapons/Mortars/M252/Weapons_Mortars_M252_Shot.acp"
+    "{DB39A785FAA82E94}Sounds/Weapons/Grenades/Weapons_Grenade_Generic.acp"
+   }
+  }
+  RplComponent "{6AFB1B62AB3F4AD2}" {
+   Streamable Disabled
+  }
+  Hierarchy "{6AFC130000000010}" {
+   Enabled 1
+  }
+ }
+ {
+  StaticModelEntity : "{EF47D16386973BFD}Prefabs/Structures/Military/Camps/TentUS_01/TentUS_01_Assembled_nofloor.et" {
+   ID "6AFC130000000001"
+   coords 0 0 0
+  }
+ }
+}

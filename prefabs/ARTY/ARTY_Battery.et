@@ -2,6 +2,7 @@ GenericEntity {
  ID "6AFB1B639E9F25EF"
  components {
   ARTY_FireSupportSystemComponent "{6AFB1B62989B68BD}" {
+   m_sTypeIcon "{A99F3733ECBA084E}UI/Textures/ARTY/ARTY_Battery_Preview.edds"
    m_iPieces 3
    m_aStocks {
     ARTY_AmmoStock "{6AFB1B62989B68C1}" {
@@ -18,17 +19,6 @@ GenericEntity {
      m_sProjectilePrefab "{863D1FE82506BD56}Prefabs/Weapons/Ammo/FlareEffect_81mm_M853A1_White.et"
      m_iCount 10
      m_fBurstHeight 75
-    }
-    ARTY_AmmoStock "{6AFC0A1E00000013}" {
-     m_eType CLUSTER
-     m_iCount 10
-     m_fRadiusPerHeight 0.6
-     m_iSubmunitions 30
-     m_sSubmunitionPrefab "{9C7B7B7ECDC3A596}Prefabs/Weapons/Warheads/Warhead_Grenade_M67.et"
-     m_bSubmunitionAsWarhead 1
-     m_fSubmunitionBurstHeight 0.8
-     m_sSubmunitionParticle "{5592BC9B67C60D16}Particles/Weapon/Explosion_RGD5.ptc"
-     m_sBurstParticle "{5592BC9B67C60D16}Particles/Weapon/Explosion_RGD5.ptc"
     }
    }
   }

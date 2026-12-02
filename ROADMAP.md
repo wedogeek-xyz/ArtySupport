@@ -141,6 +141,42 @@ une faction ennemie ; nos obus apparaissaient sans tireur → explosions consid�
 - [x] « Inverser la direction du vent » devient un attribut GM (onglet Debug), répliqué pour l'estimation côté joueur.
 - [ ] Test : onglets, icônes, séparateurs (sinon repli : préfixer les noms « Distances · … »).
 
+## v0.6.0 — Outils, lisibilité, équilibrage (demandes du 2026-12-02, après une partie)
+
+> Codé le 2026-12-02, **à tester** dans le Workbench.
+
+### A. Nouvelle page « Outils » dans l'application (maquette de l'utilisateur)
+- [x] Accès depuis l'application (bouton « Outils » sur la page liste), bouton **Retour**.
+- [x] **Position GPS** : la tablette sert de GPS → grille (10 chiffres) de la position du **porteur de la tablette**,
+      mise à jour en direct.
+- [x] **Calcul de position** depuis la position GPS + **azimut en millièmes OTAN** (6400 mils = 360°, 0 = Nord, sens horaire)
+      + **distance (m)** → bouton **Calculer** → « Position calculée : xxxxx yyyyy ».
+- [x] Bouton « Utiliser pour une demande » : **reporte la position calculée** dans la grille du formulaire, retour à la liste pour choisir la batterie.
+- [x] Partie droite : **convertisseur d'angles** (unité de départ millièmes OTAN / degrés / radians → les 3 valeurs), bouton « Utiliser comme azimut ».
+
+### B. Lisibilité de l'application
+- [x] Page liste : **séparation visuelle** nette entre les batteries (trait / fond alterné / encadré par ligne).
+- [x] **Icône par type de batterie** (mortier / 155 mm) sur la liste **et** sur la page détail.
+      Pistes : icônes du jeu (imagesets) ou vignettes existantes (`ARTY_Battery_Preview`, `ARTY_Battery155_Preview`).
+
+### C. Bug : historique d'une autre batterie affiché
+- [x] Liste → détail batterie A (avec historique) → Retour → détail batterie B **sans** mission : le tableau affiche encore
+      les missions de A. Cause : `ShowDetail` remet le cache `m_sMissionsSignature` à "", qui est aussi la signature
+      d'une liste vide → pas de reconstruction. Correctif : vider les lignes et utiliser une valeur sentinelle à chaque changement de batterie.
+
+### D. Équilibrage : sous-munitions sur le 155 mm
+- [x] Retirer les **sous-munitions de la batterie de mortier** (improbable sur un mortier, et trop puissantes).
+- [x] Les ajouter à la **batterie 155 mm** (obus cargo type DPICM) : stock + curseur GM (déjà générique).
+      Réajuster si besoin (nombre de sous-munitions, rayon) vu la portée/le temps de vol du 155.
+
+### F. Bug : batterie fantôme « Alpha » en 00000 00000
+- [x] Le prefab ouvert dans l'éditeur du Workbench crée une copie de la batterie (position 0 0 0) qui s'inscrivait dans la liste.
+      Correctif : seules les batteries du monde de jeu s'inscrivent (`EOnInit`).
+
+### E. Messages au joueur ET au GM
+- [x] Les messages de mission (reçue, acceptée/refusée, SHOT, SPLASH, fin, annulation) vont au **demandeur et aux GM**
+      (joueurs ayant le Game Master), préfixés par la batterie et le demandeur pour le GM.
+
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.
 - [ ] Raccourci modifiable dans les options (`keyBindingMenu.conf`, modèle : `D:\dev\src\MedicalMenu`).

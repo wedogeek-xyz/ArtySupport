@@ -1,19 +1,30 @@
 //------------------------------------------------------------------------------------------------
-//! Application "ArtySupportApps" (v0.2.0) : 2 pages dans une seule boite de dialogue.
-//!  - Page LISTE  : une ligne par batterie (identite, stocks, portee, etat) + bouton "Voir".
+//! Application "ArtySupportApps" : 3 pages dans une seule boite de dialogue.
+//!  - Page LISTE  : une ligne par batterie (icone de type, identite, stocks, portee, etat) + bouton "Voir".
 //!  - Page DETAIL : infos batterie + formulaire de demande (gauche), tableau des missions (droite).
+//!  - Page OUTILS : calcul d'une position depuis la position GPS du joueur, un azimut (milliemes OTAN) et une distance.
 //! Tout ici tourne cote CLIENT ; les demandes partent au serveur via ARTY_PlayerController.
 class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 {
 	static const ResourceName PRESETS = "{D56E053B62ECA054}Configs/ARTY/ARTY_Dialogs.conf";
 	static const string PRESET_TAG = "FIRE_MISSION";
-	static const string VERSION = "v0.2.0";
+	static const string VERSION = "v0.6.0";
 
 	// Lignes (GUID completes apres enregistrement dans le Workbench)
 	static const ResourceName BATTERY_ROW_LAYOUT = "{3EDC952B30FD9F42}UI/layouts/ARTY/ARTY_BatteryRow.layout";
 	static const ResourceName MISSION_ROW_LAYOUT = "{4FC7B8EA40C40268}UI/layouts/ARTY/ARTY_MissionRow.layout";
 
 	static const string BUTTON_BACK = "back";
+	static const string BUTTON_TOOLS = "tools";
+
+	//! Milliemes OTAN : 6400 pour un tour complet
+	static const float MILS_PER_TURN = 6400;
+
+	// Page outils : saisie memorisee
+	protected static string s_sLastAzimuth = "";
+	protected static string s_sLastDistance = "";
+	protected static string s_sLastAngle = "";
+	protected static int s_iLastAngleUnit = 0;   // 0 = milliemes OTAN, 1 = degres, 2 = radians
 
 	// Saisie memorisee entre deux ouvertures
 	protected static string s_sLastGrid = "";
@@ -36,6 +47,24 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	protected SCR_EditBoxComponent m_Rounds;
 	protected SCR_EditBoxComponent m_Radius;
 	protected SCR_EditBoxComponent m_Burst;
+	protected ImageWidget m_wDetailTypeIcon;
+
+	// Page outils
+	protected Widget m_wToolsPanel;
+	protected TextWidget m_wGpsInfo;
+	protected TextWidget m_wToolResult;
+	protected SCR_EditBoxComponent m_Azimuth;
+	protected SCR_EditBoxComponent m_Distance;
+	protected SCR_ButtonTextComponent m_UseResult;
+	protected bool m_bToolsPage;
+	protected bool m_bHasToolResult;
+	protected vector m_vToolResult;
+	protected SCR_ComboBoxComponent m_AngleUnit;
+	protected SCR_EditBoxComponent m_AngleValue;
+	protected TextWidget m_wAngleResult;
+	protected SCR_ButtonTextComponent m_UseAngle;
+	protected bool m_bHasAngleResult;
+	protected float m_fAngleResultMils;
 
 	// Etat
 	protected ARTY_FireSupportSystemComponent m_Selected;          // null = page liste
@@ -78,6 +107,42 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		m_Rounds = SCR_EditBoxComponent.GetEditBoxComponent("Rounds", root);
 		m_Radius = SCR_EditBoxComponent.GetEditBoxComponent("Radius", root);
 		m_Burst = SCR_EditBoxComponent.GetEditBoxComponent("Burst", root);
+		m_wDetailTypeIcon = ImageWidget.Cast(root.FindAnyWidget("DetailTypeIcon"));
+
+		// Page outils
+		m_wToolsPanel = root.FindAnyWidget("ToolsPanel");
+		m_wGpsInfo = TextWidget.Cast(root.FindAnyWidget("GpsInfo"));
+		m_wToolResult = TextWidget.Cast(root.FindAnyWidget("ToolResult"));
+		m_Azimuth = SCR_EditBoxComponent.GetEditBoxComponent("Azimuth", root);
+		m_Distance = SCR_EditBoxComponent.GetEditBoxComponent("Distance", root);
+		SetEdit(m_Azimuth, s_sLastAzimuth);
+		SetEdit(m_Distance, s_sLastDistance);
+		SCR_ButtonTextComponent calculate = FindButtonText(root, "Calculate");
+		if (calculate)
+			calculate.m_OnClicked.Insert(OnCalculateClicked);
+		m_UseResult = FindButtonText(root, "UseResult");
+		if (m_UseResult)
+			m_UseResult.m_OnClicked.Insert(OnUseResultClicked);
+
+		// Convertisseur d'angles
+		m_AngleUnit = SCR_ComboBoxComponent.GetComboBoxComponent("AngleUnit", root);
+		m_AngleValue = SCR_EditBoxComponent.GetEditBoxComponent("AngleValue", root);
+		m_wAngleResult = TextWidget.Cast(root.FindAnyWidget("AngleResult"));
+		if (m_AngleUnit)
+		{
+			m_AngleUnit.ClearAll();
+			m_AngleUnit.AddItem("Milliemes OTAN");
+			m_AngleUnit.AddItem("Degres");
+			m_AngleUnit.AddItem("Radians");
+			m_AngleUnit.SetCurrentItem(s_iLastAngleUnit, false, false, false);
+		}
+		SetEdit(m_AngleValue, s_sLastAngle);
+		SCR_ButtonTextComponent convert = FindButtonText(root, "Convert");
+		if (convert)
+			convert.m_OnClicked.Insert(OnConvertClicked);
+		m_UseAngle = FindButtonText(root, "UseAngle");
+		if (m_UseAngle)
+			m_UseAngle.m_OnClicked.Insert(OnUseAngleClicked);
 
 		if (m_Ammo)
 			m_Ammo.m_OnChanged.Insert(OnAmmoChanged);
@@ -107,7 +172,9 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 			return;
 		m_fRefreshTimer = 0;
 
-		if (m_Selected)
+		if (m_bToolsPage)
+			RefreshTools();
+		else if (m_Selected)
 			RefreshDetail();
 		else
 			RefreshList();
@@ -121,10 +188,13 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	void ShowList()
 	{
 		m_Selected = null;
+		m_bToolsPage = false;
 		ShowWidget(m_wListPanel, true);
 		ShowWidget(m_wDetailPanel, false);
+		ShowWidget(m_wToolsPanel, false);
 		SetButtonVisible(BUTTON_CONFIRM, false);
 		SetButtonVisible(BUTTON_BACK, false);
+		SetButtonVisible(BUTTON_TOOLS, true);
 		RebuildBatteryRows();
 		RefreshList();
 	}
@@ -136,23 +206,56 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 			return;
 
 		m_Selected = battery;
+		m_bToolsPage = false;
 		ShowWidget(m_wListPanel, false);
 		ShowWidget(m_wDetailPanel, true);
+		ShowWidget(m_wToolsPanel, false);
 		SetButtonVisible(BUTTON_CONFIRM, true);
 		SetButtonVisible(BUTTON_BACK, true);
+		SetButtonVisible(BUTTON_TOOLS, false);
 
+		SetTypeIcon(m_wDetailTypeIcon, battery);
 		RefreshAmmoList(s_iLastAmmoIndex);
-		m_sMissionsSignature = "";
+
+		// Valeur sentinelle + tableau vide : force la reconstruction pour la nouvelle batterie,
+		// meme si elle n'a aucune mission (une liste vide a aussi la signature "").
+		m_sMissionsSignature = "-";
+		ClearChildren(m_wMissionRows);
+		m_aMissions.Clear();
+		m_aStopButtons.Clear();
+		m_aResumeButtons.Clear();
 		RefreshDetail();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Page outils (calcul de position), accessible depuis la liste.
+	void ShowTools()
+	{
+		SaveInputs();
+		m_Selected = null;
+		m_bToolsPage = true;
+		ShowWidget(m_wListPanel, false);
+		ShowWidget(m_wDetailPanel, false);
+		ShowWidget(m_wToolsPanel, true);
+		SetButtonVisible(BUTTON_CONFIRM, false);
+		SetButtonVisible(BUTTON_BACK, true);
+		SetButtonVisible(BUTTON_TOOLS, false);
+		RefreshTools();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void OnCustomButton(SCR_ConfigurableDialogUi dialog, string tag)
 	{
-		if (tag == BUTTON_BACK)
+		// Les boutons caches peuvent encore recevoir leur touche : on verifie la page affichee
+		if (tag == BUTTON_BACK && (m_Selected || m_bToolsPage))
 		{
 			SaveInputs();
+			SaveToolInputs();
 			ShowList();
+		}
+		else if (tag == BUTTON_TOOLS && !m_Selected && !m_bToolsPage)
+		{
+			ShowTools();
 		}
 	}
 
@@ -161,6 +264,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	protected override void OnCancel()
 	{
 		SaveInputs();
+		SaveToolInputs();
 		super.OnCancel();
 	}
 
@@ -185,6 +289,8 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 			Widget row = GetGame().GetWorkspace().CreateWidgets(BATTERY_ROW_LAYOUT, m_wBatteryRows);
 			if (!row)
 				continue;
+
+			SetTypeIcon(ImageWidget.Cast(row.FindAnyWidget("TypeIcon")), b);
 
 			SCR_ButtonTextComponent view = FindButtonText(row, "View");
 			if (view)
@@ -549,8 +655,202 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	}
 
 	//================================================================================================
+	// PAGE OUTILS : calcul de position (GPS + azimut + distance)
+	//================================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Position GPS = position de l'entite controlee par le joueur local (celui qui tient la tablette).
+	protected bool GetGpsPosition(out vector pos)
+	{
+		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
+		if (!player)
+			return false;
+		pos = player.GetOrigin();
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RefreshTools()
+	{
+		if (m_wGpsInfo)
+		{
+			vector pos;
+			if (GetGpsPosition(pos))
+				m_wGpsInfo.SetText(string.Format("Position GPS : %1   (altitude %2 m)", ARTY_GridHelper.WorldToGrid(pos), Math.Round(pos[1])));
+			else
+				m_wGpsInfo.SetText("Position GPS : pas de signal (aucun personnage controle)");
+		}
+
+		if (m_UseResult)
+			ShowWidget(m_UseResult.GetRootWidget(), m_bHasToolResult);
+		if (m_UseAngle)
+			ShowWidget(m_UseAngle.GetRootWidget(), m_bHasAngleResult);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Convertit l'angle saisi (unite choisie) en milliemes OTAN, degres et radians.
+	protected void OnConvertClicked(SCR_ButtonBaseComponent button)
+	{
+		m_bHasAngleResult = false;
+		SaveToolInputs();
+
+		string txt = s_sLastAngle.Trim();
+		txt.Replace(",", ".");
+		if (txt.IsEmpty())
+		{
+			SetColoredText(m_wAngleResult, "Angle invalide : saisis un nombre", false);
+			RefreshTools();
+			return;
+		}
+
+		float value = txt.ToFloat();
+		float mils;
+		if (s_iLastAngleUnit == 1)
+			mils = value * MILS_PER_TURN / 360;
+		else if (s_iLastAngleUnit == 2)
+			mils = value * MILS_PER_TURN / Math.PI2;
+		else
+			mils = value;
+
+		float degrees = mils * 360 / MILS_PER_TURN;
+		float radians = mils * Math.PI2 / MILS_PER_TURN;
+
+		// Azimut ramene entre 0 et 6400 (pour "Utiliser comme azimut")
+		float azimuth = mils - Math.Floor(mils / MILS_PER_TURN) * MILS_PER_TURN;
+		m_fAngleResultMils = Math.Round(azimuth * 10) / 10;
+		m_bHasAngleResult = true;
+
+		SetColoredText(m_wAngleResult, string.Format("Milliemes OTAN : %1\nDegres : %2\nRadians : %3",
+			Math.Round(mils * 10) / 10, Math.Round(degrees * 100) / 100, Math.Round(radians * 10000) / 10000), true);
+		RefreshTools();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Reporte l'angle converti (en milliemes, 0 a 6400) dans le champ Azimut du calcul de position.
+	protected void OnUseAngleClicked(SCR_ButtonBaseComponent button)
+	{
+		if (!m_bHasAngleResult)
+			return;
+		SetEdit(m_Azimuth, m_fAngleResultMils.ToString());
+		SaveToolInputs();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Azimut en milliemes OTAN (0 = Nord, sens horaire, 6400 = tour complet) + distance -> position.
+	protected void OnCalculateClicked(SCR_ButtonBaseComponent button)
+	{
+		m_bHasToolResult = false;
+		SaveToolInputs();
+
+		vector origin;
+		if (!GetGpsPosition(origin))
+		{
+			SetToolResult("Position calculee : pas de signal GPS", false);
+			return;
+		}
+
+		string azText = s_sLastAzimuth.Trim();
+		string distText = s_sLastDistance.Trim();
+		azText.Replace(",", ".");
+		distText.Replace(",", ".");
+		float mils = azText.ToFloat();
+		float dist = distText.ToFloat();
+		if (azText.IsEmpty() || mils < 0 || mils > MILS_PER_TURN)
+		{
+			SetToolResult("Azimut invalide : entre 0 et 6400 milliemes", false);
+			return;
+		}
+		if (distText.IsEmpty() || dist <= 0)
+		{
+			SetToolResult("Distance invalide : nombre de metres positif", false);
+			return;
+		}
+
+		float rad = mils * Math.PI2 / MILS_PER_TURN;
+		vector target = origin;
+		target[0] = origin[0] + Math.Sin(rad) * dist;   // Est
+		target[2] = origin[2] + Math.Cos(rad) * dist;   // Nord
+		target[1] = GetGame().GetWorld().GetSurfaceY(target[0], target[2]);
+
+		m_vToolResult = target;
+		m_bHasToolResult = true;
+		float degrees = mils * 360 / MILS_PER_TURN;
+		SetToolResult(string.Format("Position calculee : %1\n(azimut %2 mils = %3 deg, distance %4 m, altitude %5 m)",
+			ARTY_GridHelper.WorldToGrid(target), Math.Round(mils), Math.Round(degrees * 10) / 10, Math.Round(dist), Math.Round(target[1])), true);
+		RefreshTools();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Reporte la position calculee dans la grille du formulaire de demande, puis retour a la liste.
+	protected void OnUseResultClicked(SCR_ButtonBaseComponent button)
+	{
+		if (!m_bHasToolResult)
+			return;
+
+		s_sLastGrid = ARTY_GridHelper.WorldToGrid(m_vToolResult);
+		SetEdit(m_Grid, s_sLastGrid);
+		SetEdit(m_CorrN, "0");
+		SetEdit(m_CorrE, "0");
+		SaveToolInputs();
+		ShowList();
+		SCR_HintManagerComponent.ShowCustomHint("Grille " + s_sLastGrid + " reportee dans la demande : choisis une batterie.", "Outils", 5);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetToolResult(string text, bool ok)
+	{
+		SetColoredText(m_wToolResult, text, ok);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Texte vert (ok) ou rouge (erreur).
+	protected static void SetColoredText(TextWidget w, string text, bool ok)
+	{
+		if (!w)
+			return;
+		w.SetText(text);
+		if (ok)
+			w.SetColor(Color.FromRGBA(140, 210, 120, 255));
+		else
+			w.SetColor(Color.FromRGBA(255, 90, 70, 255));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SaveToolInputs()
+	{
+		if (m_Azimuth)
+			s_sLastAzimuth = m_Azimuth.GetValue();
+		if (m_Distance)
+			s_sLastDistance = m_Distance.GetValue();
+		if (m_AngleValue)
+			s_sLastAngle = m_AngleValue.GetValue();
+		if (m_AngleUnit && m_AngleUnit.GetCurrentIndex() >= 0)
+			s_iLastAngleUnit = m_AngleUnit.GetCurrentIndex();
+	}
+
+	//================================================================================================
 	// OUTILS
 	//================================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Affiche l'icone du type de la batterie (cache le cadre si la batterie n'en a pas).
+	protected static void SetTypeIcon(ImageWidget image, ARTY_FireSupportSystemComponent battery)
+	{
+		if (!image)
+			return;
+		ResourceName icon;
+		if (battery)
+			icon = battery.GetTypeIcon();
+		Widget frame = image.GetParent();
+		if (icon.IsEmpty())
+		{
+			ShowWidget(frame, false);
+			return;
+		}
+		ShowWidget(frame, true);
+		image.LoadImageTexture(0, icon);
+		image.SetImage(0);
+	}
 
 	//------------------------------------------------------------------------------------------------
 	//! "HE mortier : 56 | Fumigene : 20 ..."

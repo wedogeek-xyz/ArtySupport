@@ -2,6 +2,7 @@ GenericEntity {
  ID "6AFC170000000010"
  components {
   ARTY_FireSupportSystemComponent "{6AFB1B62989B68BD}" {
+   m_sTypeIcon "{01F11D3788C1341E}UI/Textures/ARTY/ARTY_Battery155_Preview.edds"
    m_iPieces 3
    m_sType "155 mm"
    m_fMinRange 2000
@@ -19,6 +20,18 @@ GenericEntity {
      m_sProjectilePrefab "{E60F43AA424E4A02}prefabs/ARTY/Ammo/ARTY_Ammo_Shell_155mm_HE.et"
      m_iCount 30
      m_fAvgSpeed 400
+    }
+    ARTY_AmmoStock "{6AFC170000000021}" {
+     m_eType CLUSTER
+     m_iCount 10
+     m_fAvgSpeed 400
+     m_fRadiusPerHeight 0.6
+     m_iSubmunitions 30
+     m_sSubmunitionPrefab "{9C7B7B7ECDC3A596}Prefabs/Weapons/Warheads/Warhead_Grenade_M67.et"
+     m_bSubmunitionAsWarhead 1
+     m_fSubmunitionBurstHeight 0.8
+     m_sSubmunitionParticle "{5592BC9B67C60D16}Particles/Weapon/Explosion_RGD5.ptc"
+     m_sBurstParticle "{5592BC9B67C60D16}Particles/Weapon/Explosion_RGD5.ptc"
     }
    }
   }
@@ -67,6 +80,7 @@ GenericEntity {
   SoundComponent "{6AFC150000000001}" {
    Filenames {
     "{15572A81FA5612BB}Sounds/Weapons/Explosives/DemoBlocks/_SharedData/Weapons_Explosives_DemoBlock_Generic.acp"
+    "{DB39A785FAA82E94}Sounds/Weapons/Grenades/Weapons_Grenade_Generic.acp"
    }
   }
   RplComponent "{6AFB1B62AB3F4AD2}" {

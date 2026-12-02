@@ -99,6 +99,9 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	[Attribute("Mortier", UIWidgets.EditBox, "Type de batterie affiche dans l'application (Mortier, 155 mm...)")]
 	protected string m_sType;
 
+	[Attribute("", UIWidgets.ResourcePickerThumbnail, "Icone du type de batterie affichee dans l'application (liste et detail)", "edds imageset")]
+	protected ResourceName m_sTypeIcon;
+
 	[Attribute("3", UIWidgets.EditBox, "Nombre de pieces (= obus par salve)")]
 	protected int m_iPieces;
 
@@ -230,6 +233,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	//! "Batterie Echo" (valeur repliquee, lisible sur client)
 	string GetName() { return "Batterie " + GetCallsignName(m_iRplCallsign); }
 	string GetType() { return m_sType; }
+	ResourceName GetTypeIcon() { return m_sTypeIcon; }
 	int GetCallsign() { return m_iRplCallsign; }
 
 	//------------------------------------------------------------------------------------------------
@@ -556,12 +560,41 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	{
 		string full = string.Format("#%1 %2", mission.m_iId, msg);
 		Print("[ARTY] " + GetName() + " : " + full, LogLevel.NORMAL);
-		if (mission.m_iRequesterId <= 0)
+
+		PlayerManager players = GetGame().GetPlayerManager();
+
+		// 1) Le demandeur
+		if (mission.m_iRequesterId > 0)
+		{
+			SCR_PlayerController pc = SCR_PlayerController.Cast(players.GetPlayerController(mission.m_iRequesterId));
+			if (pc)
+				pc.ARTY_SendFeedback(GetName(), full);
+		}
+
+		// 2) Les Game Masters (editeur non limite), sauf le demandeur deja prevenu
+		SCR_EditorManagerCore core = SCR_EditorManagerCore.Cast(SCR_EditorManagerCore.GetInstance(SCR_EditorManagerCore));
+		if (!core)
 			return;
 
-		SCR_PlayerController pc = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(mission.m_iRequesterId));
-		if (pc)
-			pc.ARTY_SendFeedback(GetName(), full);
+		string requesterName = "GM / test";
+		if (mission.m_iRequesterId > 0)
+			requesterName = players.GetPlayerName(mission.m_iRequesterId);
+
+		array<int> playerIds = {};
+		players.GetPlayers(playerIds);
+		foreach (int playerId : playerIds)
+		{
+			if (playerId == mission.m_iRequesterId)
+				continue;
+
+			SCR_EditorManagerEntity editor = core.GetEditorManager(playerId);
+			if (!editor || editor.IsLimited())
+				continue; // pas GM
+
+			SCR_PlayerController gmPc = SCR_PlayerController.Cast(players.GetPlayerController(playerId));
+			if (gmPc)
+				gmPc.ARTY_SendFeedback(string.Format("%1 (%2)", GetName(), requesterName), full);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -669,6 +702,11 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	override void EOnInit(IEntity owner)
 	{
+		// Ignore les copies hors du monde de jeu (apercu du prefab ouvert dans l'editeur du Workbench,
+		// a la position 0 0 0) : sinon une batterie fantome apparait dans la liste.
+		if (!GetGame().GetWorld() || owner.GetWorld() != GetGame().GetWorld())
+			return;
+
 		if (Replication.IsServer())
 			AssignFreeCallsign();
 		s_aSystems.Insert(this);

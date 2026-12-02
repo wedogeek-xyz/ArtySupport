@@ -1,5 +1,32 @@
 # Changelog — ArtySupport
 
+## 0.6.0 — 2026-12-02 « Outils, lisibilité, équilibrage »
+
+### Ajouté (FR)
+- **Page « Outils »** dans l'application (bouton **Outils** sur la liste des batteries) :
+  - **Position GPS** du porteur de la tablette (grille 10 chiffres + altitude), en direct ;
+  - **Calcul de position** depuis la position GPS, un **azimut en millièmes OTAN** (6400 = 360°, 0 = Nord) et une **distance** ;
+    bouton **« Utiliser pour une demande »** qui reporte la grille calculée dans le formulaire de demande ;
+  - **Convertisseur d'angles** millièmes OTAN ↔ degrés ↔ radians, bouton **« Utiliser comme azimut »**.
+- **Icône du type de batterie** (mortier / 155 mm) sur la liste et sur la page détail.
+- Les messages de mission sont envoyés au **demandeur et à tous les Game Masters** (avec le nom du demandeur).
+
+### Modifié (FR)
+- Liste des batteries : **trait de séparation** entre les batteries.
+- **Équilibrage** : les obus à sous-munitions passent de la batterie de mortier à la **batterie 155 mm** (10 par défaut).
+
+### Corrigé (FR)
+- Après avoir consulté une batterie avec historique, une autre batterie affichait cet historique.
+- Batterie fantôme « Alpha » en 00000 00000 dans la liste (copie d'aperçu du préfabriqué ouvert dans le Workbench).
+
+### Added / Changed / Fixed (EN)
+- New **Tools** page: GPS position of the tablet holder, position from azimuth (NATO mils) + distance with "use for a request",
+  angle converter (mils / degrees / radians).
+- Battery **type icon** in the list and detail pages, separator lines between batteries.
+- Mission messages sent to the requester **and all Game Masters**.
+- Cluster rounds moved from the mortar battery to the **155 mm battery**.
+- Fixed: mission history of another battery shown; phantom battery at 00000 00000.
+
 ## 0.5.0 — 2026-12-01 « Attributs GM en onglets, réaction de l'IA »
 
 ### Modifié (FR)

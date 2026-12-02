@@ -555,20 +555,26 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Envoie un message au joueur qui a demande la mission. SERVEUR.
+	//! Envoie un message au joueur qui a demande la mission (et aux GM). SERVEUR.
 	protected void NotifyRequester(ARTY_Mission mission, string msg)
 	{
 		string full = string.Format("#%1 %2", mission.m_iId, msg);
 		Print("[ARTY] " + GetName() + " : " + full, LogLevel.NORMAL);
+		SendToRequesterAndGms(mission.m_iRequesterId, GetName(), full);
+	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Message au demandeur (playerId > 0) et a tous les Game Masters (titre suivi du nom du demandeur). SERVEUR.
+	static void SendToRequesterAndGms(int requesterId, string title, string msg)
+	{
 		PlayerManager players = GetGame().GetPlayerManager();
 
 		// 1) Le demandeur
-		if (mission.m_iRequesterId > 0)
+		if (requesterId > 0)
 		{
-			SCR_PlayerController pc = SCR_PlayerController.Cast(players.GetPlayerController(mission.m_iRequesterId));
+			SCR_PlayerController pc = SCR_PlayerController.Cast(players.GetPlayerController(requesterId));
 			if (pc)
-				pc.ARTY_SendFeedback(GetName(), full);
+				pc.ARTY_SendFeedback(title, msg);
 		}
 
 		// 2) Les Game Masters (editeur non limite), sauf le demandeur deja prevenu
@@ -577,14 +583,14 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 			return;
 
 		string requesterName = "GM / test";
-		if (mission.m_iRequesterId > 0)
-			requesterName = players.GetPlayerName(mission.m_iRequesterId);
+		if (requesterId > 0)
+			requesterName = players.GetPlayerName(requesterId);
 
 		array<int> playerIds = {};
 		players.GetPlayers(playerIds);
 		foreach (int playerId : playerIds)
 		{
-			if (playerId == mission.m_iRequesterId)
+			if (playerId == requesterId)
 				continue;
 
 			SCR_EditorManagerEntity editor = core.GetEditorManager(playerId);
@@ -593,7 +599,7 @@ class ARTY_FireSupportSystemComponent : ScriptComponent
 
 			SCR_PlayerController gmPc = SCR_PlayerController.Cast(players.GetPlayerController(playerId));
 			if (gmPc)
-				gmPc.ARTY_SendFeedback(string.Format("%1 (%2)", GetName(), requesterName), full);
+				gmPc.ARTY_SendFeedback(string.Format("%1 (%2)", title, requesterName), msg);
 		}
 	}
 

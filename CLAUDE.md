@@ -25,6 +25,7 @@ Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit gr
 | Fichier | Rôle |
 |---|---|
 | `scripts/Game/ARTY/ARTY_FireSupportSystemComponent.c` | Batterie : stocks, portée min/max, missions (serveur), salves, sous-munitions, éclairant, annulation, marqueur debug, état répliqué (RplProp), mode test |
+| `scripts/Game/ARTY/Signal/ARTY_SignalLink.c` | Liaison **facultative** avec SignalCore (brouillage GPS / satellite) par réflexion : aucune dépendance, intensité 0 sans SignalCore |
 | `scripts/Game/ARTY/ARTY_GridHelper.c` | Grille 8/10 chiffres ↔ position monde (suppose grille = coordonnées monde en m) |
 | `scripts/Game/ARTY/Editor/ARTY_EditorAttributes.c` | Attributs GM : pièces, portée min/max, stock par type, marqueur debug |
 | `scripts/Game/ARTY/Network/ARTY_PlayerController.c` | `modded SCR_PlayerController` : RPC client→serveur (tir, annulation), retours (hints), raccourci Ctrl+P |
@@ -76,6 +77,8 @@ Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit gr
 - Éclairant : l'obus M853A1 lancé par script ne déclenche pas sa fusée → on fait apparaître directement
   `FlareEffect_81mm_M853A1_White.et` à 75 m (300 m n'éclairait pas le sol).
 - Sous-munitions : effet d'ouverture `Warhead_Grenade_M67`, sous-munitions `Ammo_Grenade_HE_M406` lâchées de 20 m.
+- **Mod facultatif sans dépendance** : ne jamais citer une classe d'un autre mod (sinon plus de compilation sans lui).
+  `"NomClasse".ToType()` (null si absent) → `Spawn()` → `GetGame().GetScriptModule().Call(inst, "Methode", false, ret, args…)`.
 - Réseau : le client passe par **son** `SCR_PlayerController` (RPC `RplRcver.Server`), le serveur répond en
   `RplRcver.Owner`. En hôte/solo on appelle directement (pas de RPC vers soi-même).
 - Boîte de dialogue : `SCR_ConfigurableDialogUi.CreateFromPreset(conf, tag, instance)` ; contenu chargé dans

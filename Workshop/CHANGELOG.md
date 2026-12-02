@@ -1,5 +1,19 @@
 # Changelog — ArtySupport
 
+## 0.7.0 — 2026-12-02 « Brouillage GPS et satellite »
+
+### Ajouté (FR)
+- **Compatibilité facultative avec SignalCore / SignalJammer** (aucune dépendance : sans ces mods, rien ne change) :
+  - **GPS brouillé** (page Outils) : la position affichée dérive jusqu'à 300 m selon l'intensité du brouillage,
+    puis « pas de signal » au-delà de 80 % ; le calcul de position part de la position brouillée ;
+  - **Liaison satellite brouillée** : au-delà de 50 %, les demandes de tir et les annulations sont refusées
+    (« liaison satellite indisponible », message au demandeur et aux Game Masters).
+
+### Added (EN)
+- **Optional SignalCore / SignalJammer support** (no dependency: nothing changes without them):
+  jammed GPS drifts up to 300 m, then shows "no signal" above 80 %; a jammed satellite link (above 50 %) refuses
+  fire requests and cancellations (the requester and Game Masters are told).
+
 ## 0.6.0 — 2026-12-02 « Outils, lisibilité, équilibrage »
 
 ### Ajouté (FR)

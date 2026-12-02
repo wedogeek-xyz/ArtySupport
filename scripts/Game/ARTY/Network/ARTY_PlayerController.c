@@ -91,6 +91,8 @@ modded class SCR_PlayerController
 			ARTY_SendFeedback("Appui feu", "Batterie introuvable");
 			return;
 		}
+		if (ARTY_IsSatelliteBlocked(battery, "Demande refusee"))
+			return;
 
 		string err = battery.RequestFireMission(target, type, rounds, areaRadius, burstHeight, GetPlayerId());
 		if (err != "")
@@ -104,10 +106,31 @@ modded class SCR_PlayerController
 		ARTY_FireSupportSystemComponent battery = ARTY_FireSupportSystemComponent.FindByRplId(batteryId);
 		if (!battery)
 			return;
+		if (ARTY_IsSatelliteBlocked(battery, "Annulation impossible"))
+			return;
 
 		string err = battery.CancelMission(missionId, GetPlayerId());
 		if (err != "")
 			ARTY_SendFeedback(battery.GetName(), err);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! SERVEUR : la tablette joint les batteries par satellite (portee illimitee). Si le satellite est brouille
+	//! a la position du demandeur (mod SignalCore facultatif), la demande est refusee (demandeur + GM).
+	//! Pas de personnage (GM en camera libre) : pas de controle.
+	protected bool ARTY_IsSatelliteBlocked(ARTY_FireSupportSystemComponent battery, string action)
+	{
+		IEntity requester = GetControlledEntity();
+		if (!requester)
+			return false;
+
+		float jamming = ARTY_SignalLink.GetJamming(requester.GetOrigin(), ARTY_SignalLink.SATELLITE);
+		if (jamming < ARTY_SignalLink.SATELLITE_BLOCKED)
+			return false;
+
+		Print(string.Format("[ARTY] Satellite brouille (intensite %1/100) pour le joueur %2 : %3", Math.Round(jamming * 100), GetPlayerId(), action), LogLevel.NORMAL);
+		ARTY_FireSupportSystemComponent.SendToRequesterAndGms(GetPlayerId(), battery.GetName(), action + " : liaison satellite indisponible");
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------

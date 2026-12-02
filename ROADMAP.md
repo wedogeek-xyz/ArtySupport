@@ -177,6 +177,29 @@ une faction ennemie ; nos obus apparaissaient sans tireur → explosions consid�
 - [x] Les messages de mission (reçue, acceptée/refusée, SHOT, SPLASH, fin, annulation) vont au **demandeur et aux GM**
       (joueurs ayant le Game Master), préfixés par la batterie et le demandeur pour le GM.
 
+## v0.7.0 — Brouillage GPS et satellite (demandes du 2026-12-02)
+
+> Statut : codé le 2026-12-02, **testé** le 2026-12-02 dans le Workbench (sans brouillage, puis avec SignalJammer
+> via un projet de test). Refus satellite pas encore observé dans le journal.
+> Conception : `addons/SignalCore/docs/CONCEPTION.md`.
+
+### A. Liaison facultative (décision du 2026-12-02 : aucune dépendance)
+- [x] ArtySupport **ne dépend pas** de SignalCore : `ARTY_SignalLink` cherche `SIG_JammingManager` par son nom
+      (`ToType`) et appelle `GetJamming` par réflexion (`ScriptModule.Call`). Sans SignalCore ou sans brouilleur : intensité 0, rien ne change.
+- [x] Vérifié en jeu : l'appel par réflexion marche (journal `SignalCore detecte` avec SignalCore, `SignalCore absent`
+      sans). Le mod passerelle n'est pas nécessaire.
+
+### B. GPS brouillé (page Outils)
+- [x] Intensité GPS à la position du porteur de la tablette.
+- [x] Sous le seuil (déf. 80 %) : position affichée **décalée** jusqu'à 300 m × intensité, décalage qui varie lentement.
+- [x] Au-dessus : « Position GPS : pas de signal ». Le calcul de position part de la position GPS décalée.
+
+### C. Liaison satellite des demandes de tir
+- [x] La tablette joint les batteries par **satellite**, sans limite de portée.
+- [x] Côté serveur, à la réception d'une demande ou d'une annulation : intensité SATELLITE à la position du demandeur ;
+      au-dessus du seuil (déf. 50 %) → **refus** « Liaison satellite indisponible » (demandeur + GM).
+- [x] La radio n'entre pas en jeu pour les demandes de tir.
+
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.
 - [ ] Raccourci modifiable dans les options (`keyBindingMenu.conf`, modèle : `D:\dev\src\MedicalMenu`).

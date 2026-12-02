@@ -8,7 +8,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 {
 	static const ResourceName PRESETS = "{D56E053B62ECA054}Configs/ARTY/ARTY_Dialogs.conf";
 	static const string PRESET_TAG = "FIRE_MISSION";
-	static const string VERSION = "v0.6.0";
+	static const string VERSION = "v0.7.0";
 
 	// Lignes (GUID completes apres enregistrement dans le Workbench)
 	static const ResourceName BATTERY_ROW_LAYOUT = "{3EDC952B30FD9F42}UI/layouts/ARTY/ARTY_BatteryRow.layout";
@@ -25,6 +25,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	protected static string s_sLastDistance = "";
 	protected static string s_sLastAngle = "";
 	protected static int s_iLastAngleUnit = 0;   // 0 = milliemes OTAN, 1 = degres, 2 = radians
+	protected static float s_fGpsDriftAngle = -1; // direction de depart du decalage GPS brouille (-1 = a tirer)
 
 	// Saisie memorisee entre deux ouvertures
 	protected static string s_sLastGrid = "";
@@ -660,12 +661,30 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 
 	//------------------------------------------------------------------------------------------------
 	//! Position GPS = position de l'entite controlee par le joueur local (celui qui tient la tablette).
+	//! Brouillage GPS (mod SignalCore facultatif) : position decalee de intensite x 300 m dans une direction
+	//! qui tourne lentement, puis plus de signal au-dela de 80 %. Aucun indicateur : le joueur le devine.
 	protected bool GetGpsPosition(out vector pos)
 	{
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		if (!player)
 			return false;
 		pos = player.GetOrigin();
+
+		float jamming = ARTY_SignalLink.GetJamming(pos, ARTY_SignalLink.GPS);
+		if (jamming <= 0)
+			return true;
+		if (jamming >= ARTY_SignalLink.GPS_NO_SIGNAL)
+			return false;
+
+		// Direction : depart aleatoire (par joueur) puis un tour en ~4 min, pour eviter les sauts a chaque image
+		if (s_fGpsDriftAngle < 0)
+			s_fGpsDriftAngle = Math.RandomFloat(0, Math.PI2);
+		float seconds = GetGame().GetWorld().GetWorldTime() / 1000;
+		float angle = s_fGpsDriftAngle + seconds * Math.PI2 / 240;
+		float drift = jamming * ARTY_SignalLink.GPS_MAX_DRIFT;
+		pos[0] = pos[0] + Math.Sin(angle) * drift;
+		pos[2] = pos[2] + Math.Cos(angle) * drift;
+		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]);
 		return true;
 	}
 
@@ -678,7 +697,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 			if (GetGpsPosition(pos))
 				m_wGpsInfo.SetText(string.Format("Position GPS : %1   (altitude %2 m)", ARTY_GridHelper.WorldToGrid(pos), Math.Round(pos[1])));
 			else
-				m_wGpsInfo.SetText("Position GPS : pas de signal (aucun personnage controle)");
+				m_wGpsInfo.SetText("Position GPS : pas de signal");
 		}
 
 		if (m_UseResult)

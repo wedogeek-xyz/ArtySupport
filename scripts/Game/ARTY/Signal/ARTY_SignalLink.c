@@ -17,6 +17,7 @@ class ARTY_SignalLink
 
 	protected static bool s_bChecked;
 	protected static bool s_bGpsApiWarned;
+	protected static bool s_bQualityApiWarned;
 	protected static ref Managed s_Manager;   // instance de SIG_JammingManager (methodes statiques appelees par son biais)
 
 	//------------------------------------------------------------------------------------------------
@@ -39,6 +40,32 @@ class ARTY_SignalLink
 		float jamming = 0;
 		GetGame().GetScriptModule().Call(s_Manager, MANAGER_METHOD, false, jamming, pos, signalType);
 		return Math.Clamp(jamming, 0, 1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Qualite d'un signal (0 = rien, 1 = parfait) pour le porteur d'un appareil. Avec SignalCore 0.3.0
+	//! (API 3), le satellite tient compte de l'environnement (toit, mur, relief ; son vehicule ignore).
+	//! SignalCore plus ancien : 1 - brouillage. Sans SignalCore : 1.
+	static float GetSignalQuality(IEntity bearer, string signalType)
+	{
+		if (!bearer)
+			return 1;
+
+		Init();
+		if (!s_Manager)
+			return 1;
+
+		float quality = 1;
+		if (!GetGame().GetScriptModule().Call(s_Manager, "GetSignalQuality", false, quality, bearer, signalType))
+		{
+			if (!s_bQualityApiWarned)
+			{
+				s_bQualityApiWarned = true;
+				Print("[ARTY] SignalCore trop ancien (API qualite absente) : satellite sans obstacles", LogLevel.WARNING);
+			}
+			quality = 1 - GetJamming(bearer.GetOrigin(), signalType);
+		}
+		return Math.Clamp(quality, 0, 1);
 	}
 
 	//------------------------------------------------------------------------------------------------

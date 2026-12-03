@@ -79,9 +79,9 @@ enum ARTY_ESatLinkTier
 //------------------------------------------------------------------------------------------------
 //! Liaison satellite de la tablette (envoi des demandes de tir, reception des donnees des batteries).
 //!
-//! UNE SEULE fonction calcule la qualite (GetQuality) : aujourd'hui 1 - brouillage SATELLITE (SignalCore
-//! facultatif). Plus tard, on pourra y ajouter un test « ciel visible » (toit, batiment, grotte) sans
-//! toucher au reste. Valeurs fixees ici (decision du 2026-12-03), a ajuster apres les parties.
+//! UNE SEULE fonction calcule la qualite (GetQuality) : brouillage SATELLITE et obstacles (SignalCore
+//! facultatif, calcul fait par SignalCore 0.3.0 : satellite fixe au sud a 70 degres, eventail de traits).
+//! Valeurs fixees ici (decision du 2026-12-03), a ajuster apres les parties.
 class ARTY_SatLink
 {
 	// Seuils de qualite (0..1) : au-dessus = palier atteint
@@ -107,12 +107,12 @@ class ARTY_SatLink
 	static const string MSG_NO_DATA = "Impossible de recuperer les donnees depuis le serveur";
 
 	//------------------------------------------------------------------------------------------------
-	//! Qualite de la liaison (0 = aucune, 1 = parfaite) a une position.
-	static float GetQuality(vector pos)
+	//! Qualite de la liaison (0 = aucune, 1 = parfaite) pour le porteur de la tablette : brouillage et,
+	//! avec SignalCore 0.3.0, obstacles entre lui et le satellite (toit, mur, relief ; son vehicule ignore).
+	//! 1 sans porteur (GM en camera libre).
+	static float GetQuality(IEntity bearer)
 	{
-		float quality = 1 - ARTY_SignalLink.GetJamming(pos, ARTY_SignalLink.SATELLITE);
-		// Plus tard : obstruction du ciel (batiment, grotte...) -> quality *= ...
-		return Math.Clamp(quality, 0, 1);
+		return ARTY_SignalLink.GetSignalQuality(bearer, ARTY_SignalLink.SATELLITE);
 	}
 
 	//------------------------------------------------------------------------------------------------

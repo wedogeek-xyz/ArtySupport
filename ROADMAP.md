@@ -234,6 +234,15 @@ une faction ennemie ; nos obus apparaissaient sans tireur → explosions consid�
 - [x] Affichage **testé OK le 2026-12-03** : bandeau (icône, couleur, pourcentage, « Données d'il y a X s ») et ligne « Envoi en cours » (compteur puis effacement).
 - [ ] Reste à voir en partie : paliers dégradé (40–70 %) et aucune liaison (< 15 %).
 
+## v0.7.2 — Liaison satellite selon l'environnement (décisions du 2026-12-03)
+
+> **Version 0.7.2 (tag) le 2026-12-03.** Statut : codé et **testé OK le 2026-12-03** (Workbench : bâtiment = pas de liaison, véhicule = bonne liaison, forêt = pertes
+> ponctuelles). Envoi d'une demande depuis un bâtiment : à tester. Nécessite SignalCore 0.3.0 (sinon : brouillage seul).
+
+- [x] `ARTY_SatLink.GetQuality(porteur)` demande (par réflexion, `GetSignalQuality`) à SignalCore la qualité SATELLITE (brouillage × visibilité du satellite fixe,
+      sud, 70°), en ignorant le véhicule du porteur de la tablette : dans un bâtiment ou derrière un obstacle au sud,
+      plus de liaison. Serveur (envoi) et tablette (bandeau) font le même calcul.
+
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.
 - [ ] Raccourci modifiable dans les options (`keyBindingMenu.conf`, modèle : `D:\dev\src\MedicalMenu`).

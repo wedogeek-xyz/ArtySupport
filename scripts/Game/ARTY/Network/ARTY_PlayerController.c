@@ -195,7 +195,7 @@ modded class SCR_PlayerController
 		if (!requester)
 			return true;
 
-		float quality = ARTY_SatLink.GetQuality(requester.GetOrigin());
+		float quality = ARTY_SatLink.GetQuality(requester);
 		ARTY_ESatLinkTier tier = ARTY_SatLink.GetTier(quality);
 		if (tier == ARTY_ESatLinkTier.GOOD)
 			return true;

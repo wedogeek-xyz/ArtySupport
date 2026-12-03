@@ -8,7 +8,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 {
 	static const ResourceName PRESETS = "{D56E053B62ECA054}Configs/ARTY/ARTY_Dialogs.conf";
 	static const string PRESET_TAG = "FIRE_MISSION";
-	static const string VERSION = "v0.7.1";
+	static const string VERSION = "v0.7.2";
 
 	// Lignes (GUID completes apres enregistrement dans le Workbench)
 	static const ResourceName BATTERY_ROW_LAYOUT = "{3EDC952B30FD9F42}UI/layouts/ARTY/ARTY_BatteryRow.layout";
@@ -225,7 +225,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		if (!player)
 			return 1;
-		return ARTY_SatLink.GetQuality(player.GetOrigin());
+		return ARTY_SatLink.GetQuality(player);
 	}
 
 	//------------------------------------------------------------------------------------------------

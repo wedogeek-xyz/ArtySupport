@@ -1,5 +1,20 @@
 # Changelog — ArtySupport
 
+## 0.7.2 — 2026-12-03 « Liaison satellite selon l'environnement »
+
+Toujours sans dépendance. Obstacles pris en compte avec **SignalCore 0.3.0** (SignalCore plus ancien : brouillage seul).
+
+### Ajouté (FR)
+- **La liaison satellite dépend de l'endroit où vous êtes** : satellite fixe au sud, à 70°. Dans un bâtiment, sous un
+  pont, contre un mur au sud ou derrière une crête, la liaison est coupée ou dégradée ; en forêt, le feuillage la dégrade.
+  Dans un véhicule, la liaison reste bonne (antenne sur le toit). Le bandeau de la tablette et l'envoi des demandes
+  (serveur) font le même calcul.
+
+### Added (EN)
+- **The satellite link depends on where you stand**: fixed satellite due south, 70° up. Inside a building, under a
+  bridge, against a south wall or behind a ridge, the link is cut or degraded; in a forest, foliage degrades it.
+  Inside a vehicle the link stays good (roof antenna). The tablet top bar and request sending (server) use the same calculation.
+
 ## 0.7.1 — 2026-12-03 « Liaison satellite »
 
 Toujours sans dépendance. Brouillage GPS / satellite avec **SignalCore 0.2.0** (SignalCore 0.1.0 : GPS non brouillé).

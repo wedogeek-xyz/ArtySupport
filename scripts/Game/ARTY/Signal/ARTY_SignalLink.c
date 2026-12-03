@@ -11,17 +11,12 @@ class ARTY_SignalLink
 	static const string GPS = "GPS";
 	static const string SATELLITE = "SATELLITE";
 
-	//! GPS : au-dela de cette intensite, plus de signal.
-	static const float GPS_NO_SIGNAL = 0.8;
-	//! GPS : decalage maximal de la position affichee (m), multiplie par l'intensite.
-	static const float GPS_MAX_DRIFT = 300;
-	//! Satellite : au-dela de cette intensite, les demandes de tir sont refusees.
-	static const float SATELLITE_BLOCKED = 0.5;
 
 	protected static const string MANAGER_CLASS = "SIG_JammingManager";
 	protected static const string MANAGER_METHOD = "GetJamming";
 
 	protected static bool s_bChecked;
+	protected static bool s_bGpsApiWarned;
 	protected static ref Managed s_Manager;   // instance de SIG_JammingManager (methodes statiques appelees par son biais)
 
 	//------------------------------------------------------------------------------------------------
@@ -44,6 +39,44 @@ class ARTY_SignalLink
 		float jamming = 0;
 		GetGame().GetScriptModule().Call(s_Manager, MANAGER_METHOD, false, jamming, pos, signalType);
 		return Math.Clamp(jamming, 0, 1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Position GPS a la vraie position truePos. Renvoie false s'il n'y a plus de signal GPS.
+	//! Le calcul (decalage, perte du signal) est fait par SignalCore (API 2) : la fausse position est la
+	//! meme que dans les autres mods. Sans SignalCore (ou version trop ancienne) : la vraie position.
+	//! \param seed Identifiant stable du joueur (id joueur) : fixe la direction du decalage.
+	static bool GetGpsPosition(vector truePos, int seed, out vector gpsPos)
+	{
+		gpsPos = truePos;
+		Init();
+		if (!s_Manager)
+			return true;
+
+		ScriptModule module = GetGame().GetScriptModule();
+		bool hasSignal = true;
+		if (!module.Call(s_Manager, "HasGpsSignal", false, hasSignal, truePos))
+		{
+			if (!s_bGpsApiWarned)
+			{
+				s_bGpsApiWarned = true;
+				Print("[ARTY] SignalCore trop ancien (API GPS absente) : GPS non brouille", LogLevel.WARNING);
+			}
+			return true;
+		}
+
+		if (!hasSignal)
+			return false;
+
+		// Retours float par reflexion (valides) plutot qu'un vector
+		float x = truePos[0];
+		float z = truePos[2];
+		module.Call(s_Manager, "GetGpsPositionX", false, x, truePos, seed);
+		module.Call(s_Manager, "GetGpsPositionZ", false, z, truePos, seed);
+		gpsPos[0] = x;
+		gpsPos[2] = z;
+		gpsPos[1] = GetGame().GetWorld().GetSurfaceY(x, z);
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------

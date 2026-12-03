@@ -1,5 +1,46 @@
 # Changelog — ArtySupport
 
+## 0.7.1 — 2026-12-03 « Liaison satellite »
+
+Toujours sans dépendance. Brouillage GPS / satellite avec **SignalCore 0.2.0** (SignalCore 0.1.0 : GPS non brouillé).
+
+### Ajouté (FR)
+- **Liaison satellite progressive** (qualité = 100 − brouillage satellite) au lieu d'un refus franc à 50 % :
+  - bonne (≥ 70 %) : tout est immédiat ;
+  - dégradée (40–70 %) : demandes et annulations arrivent après 2 à 8 s, 20 % d'échecs (« Échec de transmission, réessayez ») ;
+  - instable (15–40 %) : 8 à 20 s, un envoi sur deux échoue ;
+  - aucune (< 15 %) : « Impossible de communiquer avec le serveur de demandes ».
+  Le serveur décide ; demandeur et Game Masters sont prévenus des échecs.
+- **Données des batteries reçues par satellite** : liste, infos et missions mises à jour au rythme de la liaison,
+  « Données d'il y a X s », « Impossible de récupérer les données depuis le serveur ». Les calculs de la tablette
+  (distance, temps de vol, vent, Outils) restent immédiats.
+- **Bandeau du haut** sur toutes les pages : position GPS (« POS »), état des données, icône de couverture
+  (0 à 3 ondes, couleur selon la qualité) et pourcentage.
+- **« Envoi en cours »** dans le bandeau, avec le temps écoulé, jusqu'à ce que le serveur ait traité ou refusé l'envoi.
+
+### Modifié (FR)
+- La position GPS brouillée est **calculée par SignalCore** : même fausse position que dans les autres mods.
+
+### Corrigé (FR)
+- Page Outils : **« Calculer » avec Azimut ou Distance vide plantait** (erreur de script) ; affiche maintenant
+  « Azimut invalide » ou « Distance invalide ».
+
+### Added (EN)
+- **Progressive satellite link** (quality = 100 − satellite jamming) instead of a hard refusal at 50 %:
+  good (≥ 70 %) instant; degraded (40–70 %) requests and cancellations arrive after 2–8 s, 20 % failures;
+  unstable (15–40 %) 8–20 s, half of them fail; none (< 15 %) "cannot reach the request server".
+  The server decides; the requester and Game Masters are told about failures.
+- **Battery data received by satellite**: list, info and missions update at the link's pace ("data from X s ago",
+  "cannot fetch data from the server"). Tablet-side calculations stay instant.
+- **Top bar** on every page: GPS position, data state, coverage icon (0–3 waves, coloured by quality) and percentage.
+- **"Sending"** line in the top bar with the elapsed time, until the server has processed or refused it.
+
+### Changed (EN)
+- The jammed GPS position is **computed by SignalCore**: same fake position as in other mods.
+
+### Fixed (EN)
+- Tools page: **"Calculate" with an empty Azimuth or Distance crashed** (script error); now shows "invalid azimuth" / "invalid distance".
+
 ## 0.7.0 — 2026-12-02 « Brouillage GPS et satellite »
 
 ### Ajouté (FR)

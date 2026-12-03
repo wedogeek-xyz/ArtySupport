@@ -25,6 +25,7 @@ Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit gr
 | Fichier | Rôle |
 |---|---|
 | `scripts/Game/ARTY/ARTY_FireSupportSystemComponent.c` | Batterie : stocks, portée min/max, missions (serveur), salves, sous-munitions, éclairant, annulation, marqueur debug, état répliqué (RplProp), mode test |
+| `scripts/Game/ARTY/Signal/ARTY_SatLink.c` | Liaison satellite de la tablette : qualité (fonction unique), paliers, latence, échecs, messages (v0.7.1) |
 | `scripts/Game/ARTY/Signal/ARTY_SignalLink.c` | Liaison **facultative** avec SignalCore (brouillage GPS / satellite) par réflexion : aucune dépendance, intensité 0 sans SignalCore |
 | `scripts/Game/ARTY/ARTY_GridHelper.c` | Grille 8/10 chiffres ↔ position monde (suppose grille = coordonnées monde en m) |
 | `scripts/Game/ARTY/Editor/ARTY_EditorAttributes.c` | Attributs GM : pièces, portée min/max, stock par type, marqueur debug |
@@ -43,7 +44,7 @@ Appui feu d'artillerie **simulé** pour des parties **coop contre IA en petit gr
 | `prefabs/Editor/Modes/EditorModeEdit.et` | Surcharge : ajoute notre registre et notre liste d'attributs |
 | `Configs/System/chimeraInputCommon.conf` | Surcharge : action `ARTY_OpenFireMission` (Ctrl+P) |
 | `Workshop/` | Changelog, textes Workshop, couverture |
-| `_dev/tools/` | Lecteur des archives .pak du jeu + `genlayouts.js` (génère les 3 layouts de l'appli : `node _dev/tools/genlayouts.js UI/layouts/ARTY`, ne pas éditer les .layout à la main) |
+| `_dev/tools/` | Lecteur des archives .pak du jeu + `saticons.ps1` (icônes de couverture satellite) + `genlayouts.js` (génère les 3 layouts de l'appli : `node _dev/tools/genlayouts.js UI/layouts/ARTY`, ne pas éditer les .layout à la main) |
 
 ## Savoir-faire / pièges rencontrés
 - **Lire les fichiers du jeu** : les `.pak` (format PAC1, fichiers zlib) sont lisibles avec

@@ -53,22 +53,40 @@ modded class SCR_PlayerController
 
 	//------------------------------------------------------------------------------------------------
 	//! CLIENT : demande une mission de tir.
-	void ARTY_RequestFireMission(RplId batteryId, vector target, ARTY_EAmmoType type, int rounds, float areaRadius, float burstHeight)
+	//! requestId : numero de l'envoi (ARTY_PendingTransmissions), renvoye par le serveur en fin de transmission.
+	void ARTY_RequestFireMission(RplId batteryId, vector target, ARTY_EAmmoType type, int rounds, float areaRadius, float burstHeight, int requestId)
 	{
 		if (Replication.IsServer())
-			ARTY_RpcAsk_FireMission(batteryId, target, type, rounds, areaRadius, burstHeight); // hote / solo
+			ARTY_RpcAsk_FireMission(batteryId, target, type, rounds, areaRadius, burstHeight, requestId); // hote / solo
 		else
-			Rpc(ARTY_RpcAsk_FireMission, batteryId, target, type, rounds, areaRadius, burstHeight);
+			Rpc(ARTY_RpcAsk_FireMission, batteryId, target, type, rounds, areaRadius, burstHeight, requestId);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! CLIENT : demande l'annulation de la mission en cours.
-	void ARTY_RequestCancelMission(RplId batteryId, int missionId)
+	void ARTY_RequestCancelMission(RplId batteryId, int missionId, int requestId)
 	{
 		if (Replication.IsServer())
-			ARTY_RpcAsk_CancelMission(batteryId, missionId);
+			ARTY_RpcAsk_CancelMission(batteryId, missionId, requestId);
 		else
-			Rpc(ARTY_RpcAsk_CancelMission, batteryId, missionId);
+			Rpc(ARTY_RpcAsk_CancelMission, batteryId, missionId, requestId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! SERVEUR : previent le joueur que la transmission requestId est terminee (traitee ou echouee).
+	void ARTY_SendTransmitDone(int requestId)
+	{
+		if (GetGame().GetPlayerController() == this)
+			ARTY_RpcDo_TransmitDone(requestId); // joueur local (hote / solo)
+		else
+			Rpc(ARTY_RpcDo_TransmitDone, requestId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void ARTY_RpcDo_TransmitDone(int requestId)
+	{
+		ARTY_PendingTransmissions.Remove(requestId);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -83,16 +101,41 @@ modded class SCR_PlayerController
 
 	//------------------------------------------------------------------------------------------------
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void ARTY_RpcAsk_FireMission(RplId batteryId, vector target, int type, int rounds, float areaRadius, float burstHeight)
+	protected void ARTY_RpcAsk_FireMission(RplId batteryId, vector target, int type, int rounds, float areaRadius, float burstHeight, int requestId)
 	{
+		ARTY_FireSupportSystemComponent battery = ARTY_FireSupportSystemComponent.FindByRplId(batteryId);
+		if (!battery)
+		{
+			ARTY_SendTransmitDone(requestId);
+			ARTY_SendFeedback("Appui feu", "Batterie introuvable");
+			return;
+		}
+
+		float latency;
+		if (!ARTY_TransmitBySatellite(battery, "Demande", latency))
+		{
+			ARTY_SendTransmitDone(requestId);
+			return;
+		}
+
+		if (latency > 0)
+			GetGame().GetCallqueue().CallLater(ARTY_ProcessFireMission, latency * 1000, false, batteryId, target, type, rounds, areaRadius, burstHeight, requestId);
+		else
+			ARTY_ProcessFireMission(batteryId, target, type, rounds, areaRadius, burstHeight, requestId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! SERVEUR : la demande est arrivee (apres la latence satellite eventuelle).
+	protected void ARTY_ProcessFireMission(RplId batteryId, vector target, int type, int rounds, float areaRadius, float burstHeight, int requestId)
+	{
+		ARTY_SendTransmitDone(requestId);
+
 		ARTY_FireSupportSystemComponent battery = ARTY_FireSupportSystemComponent.FindByRplId(batteryId);
 		if (!battery)
 		{
 			ARTY_SendFeedback("Appui feu", "Batterie introuvable");
 			return;
 		}
-		if (ARTY_IsSatelliteBlocked(battery, "Demande refusee"))
-			return;
 
 		string err = battery.RequestFireMission(target, type, rounds, areaRadius, burstHeight, GetPlayerId());
 		if (err != "")
@@ -101,12 +144,36 @@ modded class SCR_PlayerController
 
 	//------------------------------------------------------------------------------------------------
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void ARTY_RpcAsk_CancelMission(RplId batteryId, int missionId)
+	protected void ARTY_RpcAsk_CancelMission(RplId batteryId, int missionId, int requestId)
 	{
 		ARTY_FireSupportSystemComponent battery = ARTY_FireSupportSystemComponent.FindByRplId(batteryId);
 		if (!battery)
+		{
+			ARTY_SendTransmitDone(requestId);
 			return;
-		if (ARTY_IsSatelliteBlocked(battery, "Annulation impossible"))
+		}
+
+		float latency;
+		if (!ARTY_TransmitBySatellite(battery, "Annulation", latency))
+		{
+			ARTY_SendTransmitDone(requestId);
+			return;
+		}
+
+		if (latency > 0)
+			GetGame().GetCallqueue().CallLater(ARTY_ProcessCancelMission, latency * 1000, false, batteryId, missionId, requestId);
+		else
+			ARTY_ProcessCancelMission(batteryId, missionId, requestId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! SERVEUR : l'annulation est arrivee (apres la latence satellite eventuelle).
+	protected void ARTY_ProcessCancelMission(RplId batteryId, int missionId, int requestId)
+	{
+		ARTY_SendTransmitDone(requestId);
+
+		ARTY_FireSupportSystemComponent battery = ARTY_FireSupportSystemComponent.FindByRplId(batteryId);
+		if (!battery)
 			return;
 
 		string err = battery.CancelMission(missionId, GetPlayerId());
@@ -115,21 +182,39 @@ modded class SCR_PlayerController
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! SERVEUR : la tablette joint les batteries par satellite (portee illimitee). Si le satellite est brouille
-	//! a la position du demandeur (mod SignalCore facultatif), la demande est refusee (demandeur + GM).
-	//! Pas de personnage (GM en camera libre) : pas de controle.
-	protected bool ARTY_IsSatelliteBlocked(ARTY_FireSupportSystemComponent battery, string action)
+	//! SERVEUR : la tablette joint les batteries par satellite (portee illimitee). Selon la qualite de la
+	//! liaison a la position du demandeur (ARTY_SatLink, brouillage SignalCore facultatif) :
+	//! - aucune liaison : echec « impossible de communiquer » ;
+	//! - degradee / instable : echec au hasard « echec de transmission », sinon latence avant traitement ;
+	//! - bonne : traitement immediat.
+	//! Echec : message au demandeur et aux GM ; false. Pas de personnage (GM en camera libre) : pas de controle.
+	protected bool ARTY_TransmitBySatellite(ARTY_FireSupportSystemComponent battery, string action, out float latency)
 	{
+		latency = 0;
 		IEntity requester = GetControlledEntity();
 		if (!requester)
-			return false;
+			return true;
 
-		float jamming = ARTY_SignalLink.GetJamming(requester.GetOrigin(), ARTY_SignalLink.SATELLITE);
-		if (jamming < ARTY_SignalLink.SATELLITE_BLOCKED)
-			return false;
+		float quality = ARTY_SatLink.GetQuality(requester.GetOrigin());
+		ARTY_ESatLinkTier tier = ARTY_SatLink.GetTier(quality);
+		if (tier == ARTY_ESatLinkTier.GOOD)
+			return true;
 
-		Print(string.Format("[ARTY] Satellite brouille (intensite %1/100) pour le joueur %2 : %3", Math.Round(jamming * 100), GetPlayerId(), action), LogLevel.NORMAL);
-		ARTY_FireSupportSystemComponent.SendToRequesterAndGms(GetPlayerId(), battery.GetName(), action + " : liaison satellite indisponible");
+		string fail;
+		if (tier == ARTY_ESatLinkTier.NONE)
+			fail = ARTY_SatLink.MSG_NO_LINK_SEND;
+		else if (!ARTY_SatLink.RollSuccess(tier))
+			fail = ARTY_SatLink.MSG_SEND_FAILED;
+
+		if (fail != "")
+		{
+			Print(string.Format("[ARTY] Satellite %1 (qualite %2/100) pour le joueur %3 : %4 - %5", ARTY_SatLink.GetTierLabel(tier), Math.Round(quality * 100), GetPlayerId(), action, fail), LogLevel.NORMAL);
+			ARTY_FireSupportSystemComponent.SendToRequesterAndGms(GetPlayerId(), battery.GetName(), action + " : " + fail);
+			return false;
+		}
+
+		latency = ARTY_SatLink.RollLatency(tier);
+		Print(string.Format("[ARTY] Satellite %1 (qualite %2/100) pour le joueur %3 : %4 transmise en %5 s", ARTY_SatLink.GetTierLabel(tier), Math.Round(quality * 100), GetPlayerId(), action, Math.Round(latency * 10) / 10), LogLevel.NORMAL);
 		return true;
 	}
 

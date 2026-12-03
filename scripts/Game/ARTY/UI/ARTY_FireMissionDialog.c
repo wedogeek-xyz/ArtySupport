@@ -8,7 +8,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 {
 	static const ResourceName PRESETS = "{D56E053B62ECA054}Configs/ARTY/ARTY_Dialogs.conf";
 	static const string PRESET_TAG = "FIRE_MISSION";
-	static const string VERSION = "v0.7.0";
+	static const string VERSION = "v0.7.1";
 
 	// Lignes (GUID completes apres enregistrement dans le Workbench)
 	static const ResourceName BATTERY_ROW_LAYOUT = "{3EDC952B30FD9F42}UI/layouts/ARTY/ARTY_BatteryRow.layout";
@@ -25,7 +25,6 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	protected static string s_sLastDistance = "";
 	protected static string s_sLastAngle = "";
 	protected static int s_iLastAngleUnit = 0;   // 0 = milliemes OTAN, 1 = degres, 2 = radians
-	protected static float s_fGpsDriftAngle = -1; // direction de depart du decalage GPS brouille (-1 = a tirer)
 
 	// Saisie memorisee entre deux ouvertures
 	protected static string s_sLastGrid = "";
@@ -78,6 +77,26 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	protected string m_sMissionsSignature;
 	protected float m_fRefreshTimer;
 
+	// Bandeau du haut (v0.7.1) : position GPS, etat des donnees, couverture satellite
+	protected TextWidget m_wStatusPos;
+	protected TextWidget m_wDataStatus;
+	protected TextWidget m_wSendStatus;
+	protected ImageWidget m_wSatIcon;
+	protected TextWidget m_wSatPercent;
+	protected bool m_bSatIconsLoaded;
+
+	//! Icones de couverture, une par palier (meme ordre que ARTY_ESatLinkTier : aucune, instable, degradee, bonne).
+	//! Images generees par _dev/tools/saticons.ps1 (blanches, teintees par palier) ; vide = icone masquee.
+	static const ResourceName SAT_ICON_NONE = "{5E2498130B8F4A28}UI/Textures/ARTY/ARTY_Sat_0.edds";
+	static const ResourceName SAT_ICON_UNSTABLE = "{AA2CDF8B0652225C}UI/Textures/ARTY/ARTY_Sat_1.edds";
+	static const ResourceName SAT_ICON_DEGRADED = "{F4C4F6C8B9DFAC53}UI/Textures/ARTY/ARTY_Sat_2.edds";
+	static const ResourceName SAT_ICON_GOOD = "{00CCB150B402C427}UI/Textures/ARTY/ARTY_Sat_3.edds";
+
+	// Donnees des batteries recues par satellite (liste, infos et missions de la batterie affichee)
+	protected float m_fDataTimer;		// s avant la prochaine tentative de mise a jour
+	protected float m_fDataAge = -1;	// s depuis la derniere mise a jour reussie (-1 = aucune sur cette page)
+	protected bool m_bDataError;		// derniere tentative ratee
+
 	//------------------------------------------------------------------------------------------------
 	//! Ouvre l'application. preselect : batterie a afficher directement (sinon page liste).
 	static ARTY_FireMissionDialog Open(ARTY_FireSupportSystemComponent preselect = null)
@@ -109,6 +128,14 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		m_Radius = SCR_EditBoxComponent.GetEditBoxComponent("Radius", root);
 		m_Burst = SCR_EditBoxComponent.GetEditBoxComponent("Burst", root);
 		m_wDetailTypeIcon = ImageWidget.Cast(root.FindAnyWidget("DetailTypeIcon"));
+
+		// Bandeau du haut
+		m_wStatusPos = TextWidget.Cast(root.FindAnyWidget("StatusPos"));
+		m_wDataStatus = TextWidget.Cast(root.FindAnyWidget("DataStatus"));
+		m_wSendStatus = TextWidget.Cast(root.FindAnyWidget("SendStatus"));
+		m_wSatIcon = ImageWidget.Cast(root.FindAnyWidget("SatIcon"));
+		m_wSatPercent = TextWidget.Cast(root.FindAnyWidget("SatPercent"));
+		LoadSatIcons();
 
 		// Page outils
 		m_wToolsPanel = root.FindAnyWidget("ToolsPanel");
@@ -168,17 +195,149 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	{
 		super.OnMenuUpdate(tDelta);
 
+		// Donnees des batteries : mises a jour au rythme de la liaison satellite
+		if (m_fDataAge >= 0)
+			m_fDataAge += tDelta;
+		m_fDataTimer -= tDelta;
+		if (m_fDataTimer <= 0 && !m_bToolsPage)
+			TryFetchData();
+
 		m_fRefreshTimer += tDelta;
 		if (m_fRefreshTimer < 0.25)
 			return;
 		m_fRefreshTimer = 0;
 
+		RefreshStatusBar();
 		if (m_bToolsPage)
 			RefreshTools();
 		else if (m_Selected)
-			RefreshDetail();
+			RefreshDetailLocal();
+	}
+
+	//================================================================================================
+	// LIAISON SATELLITE (v0.7.1) : bandeau du haut et reception des donnees
+	//================================================================================================
+
+	//------------------------------------------------------------------------------------------------
+	//! Qualite de la liaison a la position du porteur de la tablette (1 sans personnage : GM en camera).
+	protected float GetLinkQuality()
+	{
+		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
+		if (!player)
+			return 1;
+		return ARTY_SatLink.GetQuality(player.GetOrigin());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tentative de mise a jour des donnees affichees (liste ou batterie choisie), reussie selon la
+	//! qualite de la liaison. Prochaine tentative : tout de suite (bonne liaison) a ~20 s (instable).
+	protected void TryFetchData()
+	{
+		ARTY_ESatLinkTier tier = ARTY_SatLink.GetTier(GetLinkQuality());
+		m_fDataTimer = ARTY_SatLink.RollRefreshDelay(tier);
+
+		if (!ARTY_SatLink.RollSuccess(tier))
+		{
+			m_bDataError = true;
+			RefreshStatusBar();
+			return;
+		}
+
+		m_bDataError = false;
+		m_fDataAge = 0;
+		if (m_Selected)
+			RefreshDetailData();
 		else
 			RefreshList();
+		RefreshStatusBar();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Nouvelle page : ses donnees sont a recuperer (tentative immediate).
+	protected void RequestData()
+	{
+		m_fDataAge = -1;
+		m_bDataError = false;
+		m_fDataTimer = 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RefreshStatusBar()
+	{
+		// Position GPS (meme calcul que la page Outils)
+		if (m_wStatusPos)
+		{
+			vector pos;
+			if (GetGpsPosition(pos))
+				m_wStatusPos.SetText("POS : " + ARTY_GridHelper.WorldToGrid(pos));
+			else
+				m_wStatusPos.SetText("POS : pas de signal GPS");
+		}
+
+		// Couverture satellite
+		float quality = GetLinkQuality();
+		ARTY_ESatLinkTier tier = ARTY_SatLink.GetTier(quality);
+		Color color = ARTY_SatLink.GetTierColor(tier);
+		if (m_wSatPercent)
+		{
+			m_wSatPercent.SetText(Math.Round(quality * 100).ToString() + " %");
+			m_wSatPercent.SetColor(color);
+		}
+		if (m_wSatIcon && m_bSatIconsLoaded)
+		{
+			m_wSatIcon.SetImage(tier);
+			m_wSatIcon.SetColor(color);
+		}
+
+		// Envois en cours (latence satellite), sur toutes les pages
+		if (m_wSendStatus)
+		{
+			m_wSendStatus.SetText(ARTY_PendingTransmissions.GetText());
+			m_wSendStatus.SetColor(Color.FromRGBA(240, 170, 60, 255));
+		}
+
+		// Etat des donnees (rien sur la page Outils : pas de donnees serveur)
+		if (!m_wDataStatus)
+			return;
+
+		string txt;
+		if (!m_bToolsPage)
+		{
+			if (m_bDataError)
+			{
+				txt = ARTY_SatLink.MSG_NO_DATA;
+				if (m_fDataAge >= 0)
+					txt += string.Format("\n(donnees d'il y a %1 s)", Math.Round(m_fDataAge));
+			}
+			else if (m_fDataAge < 0)
+				txt = "Recuperation des donnees...";
+			else if (m_fDataAge >= 1.5)
+				txt = string.Format("Donnees d'il y a %1 s", Math.Round(m_fDataAge));
+		}
+		m_wDataStatus.SetText(txt);
+		m_wDataStatus.SetColor(color);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Charge les icones de couverture dans l'image (indice = palier).
+	protected void LoadSatIcons()
+	{
+		if (!m_wSatIcon)
+			return;
+
+		array<ResourceName> icons = {SAT_ICON_NONE, SAT_ICON_UNSTABLE, SAT_ICON_DEGRADED, SAT_ICON_GOOD};
+		foreach (ResourceName icon : icons)
+		{
+			if (icon.IsEmpty())
+			{
+				ShowWidget(m_wSatIcon.GetParent(), false);
+				return;
+			}
+		}
+
+		foreach (int i, ResourceName icon : icons)
+			m_wSatIcon.LoadImageTexture(i, icon);
+		m_bSatIconsLoaded = true;
 	}
 
 	//================================================================================================
@@ -196,8 +355,9 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		SetButtonVisible(BUTTON_CONFIRM, false);
 		SetButtonVisible(BUTTON_BACK, false);
 		SetButtonVisible(BUTTON_TOOLS, true);
-		RebuildBatteryRows();
-		RefreshList();
+		// Lignes remplies a la prochaine reception des donnees (selon la liaison satellite)
+		RequestData();
+		RefreshStatusBar();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -225,7 +385,13 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		m_aMissions.Clear();
 		m_aStopButtons.Clear();
 		m_aResumeButtons.Clear();
-		RefreshDetail();
+
+		// Infos et missions : a la prochaine reception des donnees (selon la liaison satellite)
+		if (m_wBatteryInfo)
+			m_wBatteryInfo.SetText(battery.GetName() + "\n-");
+		RequestData();
+		RefreshDetailLocal();
+		RefreshStatusBar();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -242,6 +408,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		SetButtonVisible(BUTTON_BACK, true);
 		SetButtonVisible(BUTTON_TOOLS, false);
 		RefreshTools();
+		RefreshStatusBar();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -358,14 +525,13 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	//================================================================================================
 
 	//------------------------------------------------------------------------------------------------
-	protected void RefreshDetail()
+	//! Donnees recues par satellite : infos de la batterie et tableau des missions.
+	protected void RefreshDetailData()
 	{
 		if (!m_Selected)
 			return;
 
 		ARTY_FireSupportSystemComponent b = m_Selected;
-
-		// --- Infos batterie ---
 		if (m_wBatteryInfo)
 		{
 			m_wBatteryInfo.SetText(string.Format("%1   (%2 - %3 pieces)\nStock : %4\nPortee : %5 - %6 m   |   Etat : %7",
@@ -374,6 +540,16 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 				ARTY_FireSupportSystemComponent.GetStateLabel(b.GetState())));
 		}
 
+		RefreshMissions();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Partie calculee sur la tablette (sans liaison) : champ hauteur d'ouverture, distance, temps de vol...
+	protected void RefreshDetailLocal()
+	{
+		if (!m_Selected)
+			return;
+
 		// --- Hauteur d'ouverture : seulement pour sous-munitions / eclairant ---
 		ARTY_AmmoStock stock = GetSelectedStock();
 		bool needsBurst = stock && (stock.m_eType == ARTY_EAmmoType.CLUSTER || stock.m_eType == ARTY_EAmmoType.ILLUM);
@@ -381,7 +557,6 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 			ShowWidget(m_Burst.GetRootWidget(), needsBurst);
 
 		RefreshInfo();
-		RefreshMissions();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -521,7 +696,11 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 
 		SCR_PlayerController pc = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 		if (pc)
-			pc.ARTY_RequestCancelMission(m_Selected.GetRplId(), m_aMissions[idx].m_iId);
+		{
+			int requestId = ARTY_PendingTransmissions.Add(string.Format("annulation #%1 (%2)", m_aMissions[idx].m_iId, m_Selected.GetName()));
+			pc.ARTY_RequestCancelMission(m_Selected.GetRplId(), m_aMissions[idx].m_iId, requestId);
+			RefreshStatusBar();
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -549,7 +728,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 			if (m_Selected.GetStockAt(i).m_eType == m.m_eType && m_Ammo)
 				m_Ammo.SetCurrentItem(i, false, false, false);
 		}
-		RefreshDetail();
+		RefreshDetailLocal();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -580,7 +759,16 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		if (!pc)
 			return;
 
-		pc.ARTY_RequestFireMission(m_Selected.GetRplId(), target, stock.m_eType, rounds, radius, burst);
+		// Suivi de l'envoi dans le bandeau (« Envoi en cours »), efface quand le serveur a fini
+		string label = string.Format("%1 x%2 (%3)", ARTY_Mission.GetAmmoLabel(stock.m_eType), rounds, m_Selected.GetName());
+		int requestId = ARTY_PendingTransmissions.Add(label);
+		pc.ARTY_RequestFireMission(m_Selected.GetRplId(), target, stock.m_eType, rounds, radius, burst, requestId);
+		RefreshStatusBar();
+
+		// Liaison degradee : la demande met du temps a arriver (le serveur decide du resultat)
+		ARTY_ESatLinkTier tier = ARTY_SatLink.GetTier(GetLinkQuality());
+		if (tier == ARTY_ESatLinkTier.DEGRADED || tier == ARTY_ESatLinkTier.UNSTABLE)
+			SCR_HintManagerComponent.ShowCustomHint("Transmission par satellite en cours...", "Appui feu", 4);
 
 		// Correction de tir : la grille enregistree inclut la correction, les corrections repartent a 0
 		SaveInputs();
@@ -592,7 +780,7 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 	//------------------------------------------------------------------------------------------------
 	protected void OnAmmoChanged(SCR_ComboBoxComponent comp, int index)
 	{
-		RefreshDetail();
+		RefreshDetailLocal();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -661,31 +849,15 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 
 	//------------------------------------------------------------------------------------------------
 	//! Position GPS = position de l'entite controlee par le joueur local (celui qui tient la tablette).
-	//! Brouillage GPS (mod SignalCore facultatif) : position decalee de intensite x 300 m dans une direction
-	//! qui tourne lentement, puis plus de signal au-dela de 80 %. Aucun indicateur : le joueur le devine.
+	//! Brouillage GPS (mod SignalCore facultatif) : la position decalee et la perte de signal sont
+	//! calculees par SignalCore (meme fausse position que dans les autres mods). Aucun indicateur.
 	protected bool GetGpsPosition(out vector pos)
 	{
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		if (!player)
 			return false;
-		pos = player.GetOrigin();
 
-		float jamming = ARTY_SignalLink.GetJamming(pos, ARTY_SignalLink.GPS);
-		if (jamming <= 0)
-			return true;
-		if (jamming >= ARTY_SignalLink.GPS_NO_SIGNAL)
-			return false;
-
-		// Direction : depart aleatoire (par joueur) puis un tour en ~4 min, pour eviter les sauts a chaque image
-		if (s_fGpsDriftAngle < 0)
-			s_fGpsDriftAngle = Math.RandomFloat(0, Math.PI2);
-		float seconds = GetGame().GetWorld().GetWorldTime() / 1000;
-		float angle = s_fGpsDriftAngle + seconds * Math.PI2 / 240;
-		float drift = jamming * ARTY_SignalLink.GPS_MAX_DRIFT;
-		pos[0] = pos[0] + Math.Sin(angle) * drift;
-		pos[2] = pos[2] + Math.Cos(angle) * drift;
-		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]);
-		return true;
+		return ARTY_SignalLink.GetGpsPosition(player.GetOrigin(), SCR_PlayerController.GetLocalPlayerId(), pos);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -772,14 +944,26 @@ class ARTY_FireMissionDialog : SCR_ConfigurableDialogUi
 		string distText = s_sLastDistance.Trim();
 		azText.Replace(",", ".");
 		distText.Replace(",", ".");
-		float mils = azText.ToFloat();
-		float dist = distText.ToFloat();
-		if (azText.IsEmpty() || mils < 0 || mils > MILS_PER_TURN)
+		// Champ vide : ToFloat("") provoque une exception (« Wrong parameter value ») -> verifier avant
+		if (azText.IsEmpty())
 		{
 			SetToolResult("Azimut invalide : entre 0 et 6400 milliemes", false);
 			return;
 		}
-		if (distText.IsEmpty() || dist <= 0)
+		if (distText.IsEmpty())
+		{
+			SetToolResult("Distance invalide : nombre de metres positif", false);
+			return;
+		}
+
+		float mils = azText.ToFloat();
+		float dist = distText.ToFloat();
+		if (mils < 0 || mils > MILS_PER_TURN)
+		{
+			SetToolResult("Azimut invalide : entre 0 et 6400 milliemes", false);
+			return;
+		}
+		if (dist <= 0)
 		{
 			SetToolResult("Distance invalide : nombre de metres positif", false);
 			return;

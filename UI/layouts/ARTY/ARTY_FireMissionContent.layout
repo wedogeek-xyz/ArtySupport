@@ -1,6 +1,6 @@
 SizeLayoutWidgetClass {
  Name "ARTY_ContentRoot"
- Slot OverlayWidgetSlot "{6AFD000000000065}" {
+ Slot OverlayWidgetSlot "{6AFD00000000007B}" {
   HorizontalAlign 3
   VerticalAlign 3
  }
@@ -9,266 +9,149 @@ SizeLayoutWidgetClass {
  AllowHeightOverride 1
  HeightOverride 720
  {
-  OverlayWidgetClass "{6AFD000000000067}" {
-   Name "Pages"
-   Slot AlignableSlot "{6AFD000000000066}" {
+  VerticalLayoutWidgetClass "{6AFD00000000007A}" {
+   Name "RootLayout"
+   Slot AlignableSlot "{6AFD000000000075}" {
     HorizontalAlign 3
     VerticalAlign 3
    }
    {
-    VerticalLayoutWidgetClass "{6AFD00000000000C}" {
-     Name "ListPanel"
-     Slot OverlayWidgetSlot "{6AFD000000000001}" {
+    HorizontalLayoutWidgetClass "{6AFD000000000072}" {
+     Name "StatusBar"
+     Slot LayoutSlot "{6AFD000000000065}" {
       HorizontalAlign 3
-      VerticalAlign 3
+      Padding 0 0 0 4
      }
      {
-      TextWidgetClass "{6AFD000000000003}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-       Name "ListTitle"
-       Slot LayoutSlot "{6AFD000000000002}" {
+      TextWidgetClass "{6AFD000000000067}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+       Name "StatusPos"
+       Slot LayoutSlot "{6AFD000000000066}" {
         HorizontalAlign 3
-        Padding 4 0 0 8
+        VerticalAlign 3
+        SizeMode Fill
+        FillWeight 3
+        Padding 4 0 8 0
        }
-       Text "Liste des batteries"
+       Text "POS : -"
       }
-      SizeLayoutWidgetClass "{6AFD000000000004}" {
-       Name "ListLine"
-       Slot LayoutSlot "{6AFD000000000005}" {
+      TextWidgetClass "{6AFD000000000069}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+       Name "SendStatus"
+       Slot LayoutSlot "{6AFD000000000068}" {
         HorizontalAlign 3
-        Padding 0 0 0 2
+        VerticalAlign 3
+        SizeMode Fill
+        FillWeight 4
+        Padding 0 4 8 0
        }
+       Text ""
+      }
+      TextWidgetClass "{6AFD00000000006B}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+       Name "DataStatus"
+       Slot LayoutSlot "{6AFD00000000006A}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+        SizeMode Fill
+        FillWeight 4
+        Padding 0 4 8 0
+       }
+       Text ""
+      }
+      SizeLayoutWidgetClass "{6AFD00000000006D}" {
+       Name "SatIconSize"
+       Slot LayoutSlot "{6AFD00000000006C}" {
+        VerticalAlign 1
+        Padding 0 0 6 0
+       }
+       AllowWidthOverride 1
+       WidthOverride 32
        AllowHeightOverride 1
-       HeightOverride 2
+       HeightOverride 32
        {
-        ImageWidgetClass "{6AFD000000000006}" {
-         Name "ListLineImage"
-         Slot AlignableSlot "{6AFD000000000007}" {
+        ImageWidgetClass "{6AFD00000000006E}" {
+         Name "SatIcon"
+         Slot AlignableSlot "{6AFD00000000006F}" {
           HorizontalAlign 3
           VerticalAlign 3
          }
-         Color 0.761 0.386 0.08 0.6
         }
        }
       }
-      ScrollLayoutWidgetClass "{6AFD00000000000B}" {
-       Name "BatteryRowsScroll"
-       Slot LayoutSlot "{6AFD000000000008}" {
-        HorizontalAlign 3
-        VerticalAlign 3
-        SizeMode Fill
-        FillWeight 1
-        Padding 0 6 0 0
+      TextWidgetClass "{6AFD000000000071}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+       Name "SatPercent"
+       Slot LayoutSlot "{6AFD000000000070}" {
+        VerticalAlign 1
+        Padding 0 0 4 0
        }
-       {
-        VerticalLayoutWidgetClass "{6AFD00000000000A}" {
-         Name "BatteryRows"
-         Slot AlignableSlot "{6AFD000000000009}" {
-          HorizontalAlign 3
-          VerticalAlign 0
-         }
-         {
-
-         }
-        }
-       }
+       Text "-"
       }
      }
     }
-    HorizontalLayoutWidgetClass "{6AFD000000000064}" {
-     Name "DetailPanel"
-     Slot OverlayWidgetSlot "{6AFD000000000063}" {
+    SizeLayoutWidgetClass "{6AFD000000000076}" {
+     Name "StatusLine"
+     Slot LayoutSlot "{6AFD000000000077}" {
       HorizontalAlign 3
-      VerticalAlign 3
+      Padding 0 0 0 8
      }
-     "Is Visible" 0
+     AllowHeightOverride 1
+     HeightOverride 2
      {
-      VerticalLayoutWidgetClass "{6AFD000000000028}" {
-       Name "DetailLeft"
-       Slot LayoutSlot "{6AFD00000000000D}" {
+      ImageWidgetClass "{6AFD000000000078}" {
+       Name "StatusLineImage"
+       Slot AlignableSlot "{6AFD000000000079}" {
         HorizontalAlign 3
         VerticalAlign 3
-        SizeMode Fill
-        FillWeight 1
-        Padding 0 0 16 0
+       }
+       Color 0.761 0.386 0.08 0.6
+      }
+     }
+    }
+    OverlayWidgetClass "{6AFD000000000074}" {
+     Name "Pages"
+     Slot LayoutSlot "{6AFD000000000073}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+      SizeMode Fill
+      FillWeight 1
+      Padding 0 0 0 0
+     }
+     {
+      VerticalLayoutWidgetClass "{6AFD00000000000C}" {
+       Name "ListPanel"
+       Slot OverlayWidgetSlot "{6AFD000000000001}" {
+        HorizontalAlign 3
+        VerticalAlign 3
        }
        {
-        HorizontalLayoutWidgetClass "{6AFD000000000015}" {
-         Name "InfoRow"
-         Slot LayoutSlot "{6AFD00000000000E}" {
+        TextWidgetClass "{6AFD000000000003}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+         Name "ListTitle"
+         Slot LayoutSlot "{6AFD000000000002}" {
           HorizontalAlign 3
           Padding 4 0 0 8
          }
+         Text "Liste des batteries"
+        }
+        SizeLayoutWidgetClass "{6AFD000000000004}" {
+         Name "ListLine"
+         Slot LayoutSlot "{6AFD000000000005}" {
+          HorizontalAlign 3
+          Padding 0 0 0 2
+         }
+         AllowHeightOverride 1
+         HeightOverride 2
          {
-          SizeLayoutWidgetClass "{6AFD000000000010}" {
-           Name "DetailTypeIconSize"
-           Slot LayoutSlot "{6AFD00000000000F}" {
-            VerticalAlign 0
-            Padding 0 0 12 0
-           }
-           AllowWidthOverride 1
-           WidthOverride 96
-           AllowHeightOverride 1
-           HeightOverride 72
-           {
-            ImageWidgetClass "{6AFD000000000011}" {
-             Name "DetailTypeIcon"
-             Slot AlignableSlot "{6AFD000000000012}" {
-              HorizontalAlign 3
-              VerticalAlign 3
-             }
-            }
-           }
-          }
-          TextWidgetClass "{6AFD000000000014}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-           Name "BatteryInfo"
-           Slot LayoutSlot "{6AFD000000000013}" {
+          ImageWidgetClass "{6AFD000000000006}" {
+           Name "ListLineImage"
+           Slot AlignableSlot "{6AFD000000000007}" {
             HorizontalAlign 3
             VerticalAlign 3
-            SizeMode Fill
-            FillWeight 1
-            Padding 0 0 0 0
            }
-           Text ""
+           Color 0.761 0.386 0.08 0.6
           }
          }
         }
-        TextWidgetClass "{6AFD000000000017}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "FormTitle"
-         Slot LayoutSlot "{6AFD000000000016}" {
-          HorizontalAlign 3
-          Padding 4 8 0 4
-         }
-         Text "DEMANDE DE SUPPORT"
-        }
-        ButtonWidgetClass "{6AFD000000000018}" : "{4B5AE6E64037FFB4}UI/layouts/WidgetLibrary/ComboBox/WLib_ComboBox.layout" {
-         Name "Ammo"
-         Slot LayoutSlot "{6AFD000000000019}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_ComboBoxComponent "{546B1D464BC32853}" {
-           m_sLabel "Munition"
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD00000000001A}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "Rounds"
-         Slot LayoutSlot "{6AFD00000000001B}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Nombre d'obus"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD00000000001C}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "Radius"
-         Slot LayoutSlot "{6AFD00000000001D}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Dispersion (m)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD00000000001E}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "Grid"
-         Slot LayoutSlot "{6AFD00000000001F}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Coordonnees (grille 8/10 chiffres)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000020}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "CorrN"
-         Slot LayoutSlot "{6AFD000000000021}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Correction Nord (m, - = Sud)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000022}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "CorrE"
-         Slot LayoutSlot "{6AFD000000000023}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Correction Est (m, - = Ouest)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000024}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "Burst"
-         Slot LayoutSlot "{6AFD000000000025}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Hauteur ouverture (m)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        TextWidgetClass "{6AFD000000000027}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
-         Name "Info"
-         Slot LayoutSlot "{6AFD000000000026}" {
-          HorizontalAlign 3
-          Padding 4 8 4 0
-         }
-         Text ""
-        }
-       }
-      }
-      VerticalLayoutWidgetClass "{6AFD000000000032}" {
-       Name "DetailRight"
-       Slot LayoutSlot "{6AFD000000000029}" {
-        HorizontalAlign 3
-        VerticalAlign 3
-        SizeMode Fill
-        FillWeight 1
-        Padding 16 0 0 0
-       }
-       {
-        TextWidgetClass "{6AFD00000000002B}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "MissionsTitle"
-         Slot LayoutSlot "{6AFD00000000002A}" {
-          HorizontalAlign 3
-          Padding 4 0 0 4
-         }
-         Text "MISSIONS"
-        }
-        TextWidgetClass "{6AFD00000000002D}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
-         Name "MissionsHeader"
-         Slot LayoutSlot "{6AFD00000000002C}" {
-          HorizontalAlign 3
-          Padding 4 0 0 4
-         }
-         Text "ID     Demande                                      Statut"
-        }
-        ScrollLayoutWidgetClass "{6AFD000000000031}" {
-         Name "MissionRowsScroll"
-         Slot LayoutSlot "{6AFD00000000002E}" {
+        ScrollLayoutWidgetClass "{6AFD00000000000B}" {
+         Name "BatteryRowsScroll"
+         Slot LayoutSlot "{6AFD000000000008}" {
           HorizontalAlign 3
           VerticalAlign 3
           SizeMode Fill
@@ -276,9 +159,9 @@ SizeLayoutWidgetClass {
           Padding 0 6 0 0
          }
          {
-          VerticalLayoutWidgetClass "{6AFD000000000030}" {
-           Name "MissionRows"
-           Slot AlignableSlot "{6AFD00000000002F}" {
+          VerticalLayoutWidgetClass "{6AFD00000000000A}" {
+           Name "BatteryRows"
+           Slot AlignableSlot "{6AFD000000000009}" {
             HorizontalAlign 3
             VerticalAlign 0
            }
@@ -290,184 +173,216 @@ SizeLayoutWidgetClass {
         }
        }
       }
-     }
-    }
-    HorizontalLayoutWidgetClass "{6AFD000000000062}" {
-     Name "ToolsPanel"
-     Slot OverlayWidgetSlot "{6AFD000000000061}" {
-      HorizontalAlign 3
-      VerticalAlign 3
-     }
-     "Is Visible" 0
-     {
-      VerticalLayoutWidgetClass "{6AFD00000000004A}" {
-       Name "ToolsLeft"
-       Slot LayoutSlot "{6AFD000000000033}" {
+      HorizontalLayoutWidgetClass "{6AFD000000000064}" {
+       Name "DetailPanel"
+       Slot OverlayWidgetSlot "{6AFD000000000063}" {
         HorizontalAlign 3
         VerticalAlign 3
-        SizeMode Fill
-        FillWeight 1
-        Padding 0 0 16 0
        }
+       "Is Visible" 0
        {
-        TextWidgetClass "{6AFD000000000035}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "ToolsTitle"
-         Slot LayoutSlot "{6AFD000000000034}" {
+        VerticalLayoutWidgetClass "{6AFD000000000028}" {
+         Name "DetailLeft"
+         Slot LayoutSlot "{6AFD00000000000D}" {
           HorizontalAlign 3
-          Padding 4 0 0 4
+          VerticalAlign 3
+          SizeMode Fill
+          FillWeight 1
+          Padding 0 0 16 0
          }
-         Text "OUTILS - CALCUL DE POSITION"
-        }
-        SizeLayoutWidgetClass "{6AFD000000000036}" {
-         Name "ToolsLine1"
-         Slot LayoutSlot "{6AFD000000000037}" {
-          HorizontalAlign 3
-          Padding 0 0 0 6
-         }
-         AllowHeightOverride 1
-         HeightOverride 2
          {
-          ImageWidgetClass "{6AFD000000000038}" {
-           Name "ToolsLine1Image"
-           Slot AlignableSlot "{6AFD000000000039}" {
+          HorizontalLayoutWidgetClass "{6AFD000000000015}" {
+           Name "InfoRow"
+           Slot LayoutSlot "{6AFD00000000000E}" {
             HorizontalAlign 3
-            VerticalAlign 3
+            Padding 4 0 0 8
            }
-           Color 0.761 0.386 0.08 0.6
-          }
-         }
-        }
-        TextWidgetClass "{6AFD00000000003B}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "GpsInfo"
-         Slot LayoutSlot "{6AFD00000000003A}" {
-          HorizontalAlign 3
-          Padding 4 0 0 8
-         }
-         Text "Position GPS : -"
-        }
-        ButtonWidgetClass "{6AFD00000000003C}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "Azimuth"
-         Slot LayoutSlot "{6AFD00000000003D}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Azimut (milliemes OTAN, 0 a 6400)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD00000000003E}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "Distance"
-         Slot LayoutSlot "{6AFD00000000003F}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Distance (m)"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000041}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
-         Name "Calculate"
-         Slot LayoutSlot "{6AFD000000000040}" {
-          HorizontalAlign 0
-          Padding 4 8 0 8
-         }
-         components {
-          SCR_ButtonTextComponent "{5548F0143AE99095}" {
-           m_BackgroundDefault 0.761 0.386 0.08 0.55
-           m_BackgroundHovered 0.761 0.386 0.08 0.9
-           m_BackgroundClicked 0.761 0.386 0.08 1
-           m_sText "Calculer"
-          }
-         }
-         {
-          SizeLayoutWidgetClass "{5548EB41A8E48247}" {
-           Prefab "{5548EB41A8E48247}"
-           AllowWidthOverride 1
-           WidthOverride 200
-           AllowHeightOverride 1
-           HeightOverride 34
            {
-            OverlayWidgetClass "{5548EB41A8E48245}" {
-             Prefab "{5548EB41A8E48245}"
+            SizeLayoutWidgetClass "{6AFD000000000010}" {
+             Name "DetailTypeIconSize"
+             Slot LayoutSlot "{6AFD00000000000F}" {
+              VerticalAlign 0
+              Padding 0 0 12 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 96
+             AllowHeightOverride 1
+             HeightOverride 72
              {
-              TextWidgetClass "{5548F014E72FB9DA}" {
-               Prefab "{5548F014E72FB9DA}"
-               Slot OverlayWidgetSlot "{55708DE55528756B}" {
-                HorizontalAlign 1
-                VerticalAlign 1
+              ImageWidgetClass "{6AFD000000000011}" {
+               Name "DetailTypeIcon"
+               Slot AlignableSlot "{6AFD000000000012}" {
+                HorizontalAlign 3
+                VerticalAlign 3
                }
               }
              }
             }
+            TextWidgetClass "{6AFD000000000014}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+             Name "BatteryInfo"
+             Slot LayoutSlot "{6AFD000000000013}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+              SizeMode Fill
+              FillWeight 1
+              Padding 0 0 0 0
+             }
+             Text ""
+            }
            }
+          }
+          TextWidgetClass "{6AFD000000000017}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "FormTitle"
+           Slot LayoutSlot "{6AFD000000000016}" {
+            HorizontalAlign 3
+            Padding 4 8 0 4
+           }
+           Text "DEMANDE DE SUPPORT"
+          }
+          ButtonWidgetClass "{6AFD000000000018}" : "{4B5AE6E64037FFB4}UI/layouts/WidgetLibrary/ComboBox/WLib_ComboBox.layout" {
+           Name "Ammo"
+           Slot LayoutSlot "{6AFD000000000019}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_ComboBoxComponent "{546B1D464BC32853}" {
+             m_sLabel "Munition"
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD00000000001A}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "Rounds"
+           Slot LayoutSlot "{6AFD00000000001B}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Nombre d'obus"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD00000000001C}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "Radius"
+           Slot LayoutSlot "{6AFD00000000001D}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Dispersion (m)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD00000000001E}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "Grid"
+           Slot LayoutSlot "{6AFD00000000001F}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Coordonnees (grille 8/10 chiffres)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000020}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "CorrN"
+           Slot LayoutSlot "{6AFD000000000021}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Correction Nord (m, - = Sud)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000022}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "CorrE"
+           Slot LayoutSlot "{6AFD000000000023}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Correction Est (m, - = Ouest)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000024}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "Burst"
+           Slot LayoutSlot "{6AFD000000000025}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Hauteur ouverture (m)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          TextWidgetClass "{6AFD000000000027}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+           Name "Info"
+           Slot LayoutSlot "{6AFD000000000026}" {
+            HorizontalAlign 3
+            Padding 4 8 4 0
+           }
+           Text ""
           }
          }
         }
-        SizeLayoutWidgetClass "{6AFD000000000042}" {
-         Name "ToolsLine2"
-         Slot LayoutSlot "{6AFD000000000043}" {
+        VerticalLayoutWidgetClass "{6AFD000000000032}" {
+         Name "DetailRight"
+         Slot LayoutSlot "{6AFD000000000029}" {
           HorizontalAlign 3
-          Padding 0 0 0 6
+          VerticalAlign 3
+          SizeMode Fill
+          FillWeight 1
+          Padding 16 0 0 0
          }
-         AllowHeightOverride 1
-         HeightOverride 2
          {
-          ImageWidgetClass "{6AFD000000000044}" {
-           Name "ToolsLine2Image"
-           Slot AlignableSlot "{6AFD000000000045}" {
+          TextWidgetClass "{6AFD00000000002B}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "MissionsTitle"
+           Slot LayoutSlot "{6AFD00000000002A}" {
+            HorizontalAlign 3
+            Padding 4 0 0 4
+           }
+           Text "MISSIONS"
+          }
+          TextWidgetClass "{6AFD00000000002D}" : "{B537936D5B7E2BA1}UI/layouts/WidgetLibrary/TextWidgets/Text_BodySmall.layout" {
+           Name "MissionsHeader"
+           Slot LayoutSlot "{6AFD00000000002C}" {
+            HorizontalAlign 3
+            Padding 4 0 0 4
+           }
+           Text "ID     Demande                                      Statut"
+          }
+          ScrollLayoutWidgetClass "{6AFD000000000031}" {
+           Name "MissionRowsScroll"
+           Slot LayoutSlot "{6AFD00000000002E}" {
             HorizontalAlign 3
             VerticalAlign 3
+            SizeMode Fill
+            FillWeight 1
+            Padding 0 6 0 0
            }
-           Color 0.761 0.386 0.08 0.6
-          }
-         }
-        }
-        TextWidgetClass "{6AFD000000000047}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "ToolResult"
-         Slot LayoutSlot "{6AFD000000000046}" {
-          HorizontalAlign 3
-          Padding 4 0 0 8
-         }
-         Text "Position calculee : -"
-        }
-        ButtonWidgetClass "{6AFD000000000049}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
-         Name "UseResult"
-         Slot LayoutSlot "{6AFD000000000048}" {
-          HorizontalAlign 0
-          Padding 4 4 0 4
-         }
-         components {
-          SCR_ButtonTextComponent "{5548F0143AE99095}" {
-           m_BackgroundDefault 0.35 0.38 0.32 0.55
-           m_BackgroundHovered 0.35 0.38 0.32 0.9
-           m_BackgroundClicked 0.35 0.38 0.32 1
-           m_sText "Utiliser pour une demande"
-          }
-         }
-         {
-          SizeLayoutWidgetClass "{5548EB41A8E48247}" {
-           Prefab "{5548EB41A8E48247}"
-           AllowWidthOverride 1
-           WidthOverride 280
-           AllowHeightOverride 1
-           HeightOverride 34
            {
-            OverlayWidgetClass "{5548EB41A8E48245}" {
-             Prefab "{5548EB41A8E48245}"
+            VerticalLayoutWidgetClass "{6AFD000000000030}" {
+             Name "MissionRows"
+             Slot AlignableSlot "{6AFD00000000002F}" {
+              HorizontalAlign 3
+              VerticalAlign 0
+             }
              {
-              TextWidgetClass "{5548F014E72FB9DA}" {
-               Prefab "{5548F014E72FB9DA}"
-               Slot OverlayWidgetSlot "{55708DE55528756B}" {
-                HorizontalAlign 1
-                VerticalAlign 1
-               }
-              }
+
              }
             }
            }
@@ -476,98 +391,182 @@ SizeLayoutWidgetClass {
         }
        }
       }
-      VerticalLayoutWidgetClass "{6AFD000000000060}" {
-       Name "ToolsRight"
-       Slot LayoutSlot "{6AFD00000000004B}" {
+      HorizontalLayoutWidgetClass "{6AFD000000000062}" {
+       Name "ToolsPanel"
+       Slot OverlayWidgetSlot "{6AFD000000000061}" {
         HorizontalAlign 3
         VerticalAlign 3
-        SizeMode Fill
-        FillWeight 1
-        Padding 16 0 0 0
        }
+       "Is Visible" 0
        {
-        TextWidgetClass "{6AFD00000000004D}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "AngleTitle"
-         Slot LayoutSlot "{6AFD00000000004C}" {
+        VerticalLayoutWidgetClass "{6AFD00000000004A}" {
+         Name "ToolsLeft"
+         Slot LayoutSlot "{6AFD000000000033}" {
           HorizontalAlign 3
-          Padding 4 0 0 4
+          VerticalAlign 3
+          SizeMode Fill
+          FillWeight 1
+          Padding 0 0 16 0
          }
-         Text "CONVERSION D'ANGLES"
-        }
-        SizeLayoutWidgetClass "{6AFD00000000004E}" {
-         Name "AngleLine1"
-         Slot LayoutSlot "{6AFD00000000004F}" {
-          HorizontalAlign 3
-          Padding 0 0 0 6
-         }
-         AllowHeightOverride 1
-         HeightOverride 2
          {
-          ImageWidgetClass "{6AFD000000000050}" {
-           Name "AngleLine1Image"
-           Slot AlignableSlot "{6AFD000000000051}" {
+          TextWidgetClass "{6AFD000000000035}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "ToolsTitle"
+           Slot LayoutSlot "{6AFD000000000034}" {
             HorizontalAlign 3
-            VerticalAlign 3
+            Padding 4 0 0 4
            }
-           Color 0.761 0.386 0.08 0.6
+           Text "OUTILS - CALCUL DE POSITION"
           }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000052}" : "{4B5AE6E64037FFB4}UI/layouts/WidgetLibrary/ComboBox/WLib_ComboBox.layout" {
-         Name "AngleUnit"
-         Slot LayoutSlot "{6AFD000000000053}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_ComboBoxComponent "{546B1D464BC32853}" {
-           m_sLabel "Unite de depart"
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000054}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
-         Name "AngleValue"
-         Slot LayoutSlot "{6AFD000000000055}" {
-          HorizontalAlign 3
-          Padding 0 2 0 2
-         }
-         components {
-          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
-           m_sLabel "Angle"
-           m_bShowWriteIcon 0
-          }
-         }
-        }
-        ButtonWidgetClass "{6AFD000000000057}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
-         Name "Convert"
-         Slot LayoutSlot "{6AFD000000000056}" {
-          HorizontalAlign 0
-          Padding 4 8 0 8
-         }
-         components {
-          SCR_ButtonTextComponent "{5548F0143AE99095}" {
-           m_BackgroundDefault 0.761 0.386 0.08 0.55
-           m_BackgroundHovered 0.761 0.386 0.08 0.9
-           m_BackgroundClicked 0.761 0.386 0.08 1
-           m_sText "Convertir"
-          }
-         }
-         {
-          SizeLayoutWidgetClass "{5548EB41A8E48247}" {
-           Prefab "{5548EB41A8E48247}"
-           AllowWidthOverride 1
-           WidthOverride 200
+          SizeLayoutWidgetClass "{6AFD000000000036}" {
+           Name "ToolsLine1"
+           Slot LayoutSlot "{6AFD000000000037}" {
+            HorizontalAlign 3
+            Padding 0 0 0 6
+           }
            AllowHeightOverride 1
-           HeightOverride 34
+           HeightOverride 2
            {
-            OverlayWidgetClass "{5548EB41A8E48245}" {
-             Prefab "{5548EB41A8E48245}"
+            ImageWidgetClass "{6AFD000000000038}" {
+             Name "ToolsLine1Image"
+             Slot AlignableSlot "{6AFD000000000039}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Color 0.761 0.386 0.08 0.6
+            }
+           }
+          }
+          TextWidgetClass "{6AFD00000000003B}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "GpsInfo"
+           Slot LayoutSlot "{6AFD00000000003A}" {
+            HorizontalAlign 3
+            Padding 4 0 0 8
+           }
+           Text "Position GPS : -"
+          }
+          ButtonWidgetClass "{6AFD00000000003C}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "Azimuth"
+           Slot LayoutSlot "{6AFD00000000003D}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Azimut (milliemes OTAN, 0 a 6400)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD00000000003E}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "Distance"
+           Slot LayoutSlot "{6AFD00000000003F}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Distance (m)"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000041}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+           Name "Calculate"
+           Slot LayoutSlot "{6AFD000000000040}" {
+            HorizontalAlign 0
+            Padding 4 8 0 8
+           }
+           components {
+            SCR_ButtonTextComponent "{5548F0143AE99095}" {
+             m_BackgroundDefault 0.761 0.386 0.08 0.55
+             m_BackgroundHovered 0.761 0.386 0.08 0.9
+             m_BackgroundClicked 0.761 0.386 0.08 1
+             m_sText "Calculer"
+            }
+           }
+           {
+            SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+             Prefab "{5548EB41A8E48247}"
+             AllowWidthOverride 1
+             WidthOverride 200
+             AllowHeightOverride 1
+             HeightOverride 34
              {
-              TextWidgetClass "{5548F014E72FB9DA}" {
-               Prefab "{5548F014E72FB9DA}"
-               Slot OverlayWidgetSlot "{55708DE55528756B}" {
-                HorizontalAlign 1
-                VerticalAlign 1
+              OverlayWidgetClass "{5548EB41A8E48245}" {
+               Prefab "{5548EB41A8E48245}"
+               {
+                TextWidgetClass "{5548F014E72FB9DA}" {
+                 Prefab "{5548F014E72FB9DA}"
+                 Slot OverlayWidgetSlot "{55708DE55528756B}" {
+                  HorizontalAlign 1
+                  VerticalAlign 1
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          SizeLayoutWidgetClass "{6AFD000000000042}" {
+           Name "ToolsLine2"
+           Slot LayoutSlot "{6AFD000000000043}" {
+            HorizontalAlign 3
+            Padding 0 0 0 6
+           }
+           AllowHeightOverride 1
+           HeightOverride 2
+           {
+            ImageWidgetClass "{6AFD000000000044}" {
+             Name "ToolsLine2Image"
+             Slot AlignableSlot "{6AFD000000000045}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Color 0.761 0.386 0.08 0.6
+            }
+           }
+          }
+          TextWidgetClass "{6AFD000000000047}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "ToolResult"
+           Slot LayoutSlot "{6AFD000000000046}" {
+            HorizontalAlign 3
+            Padding 4 0 0 8
+           }
+           Text "Position calculee : -"
+          }
+          ButtonWidgetClass "{6AFD000000000049}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+           Name "UseResult"
+           Slot LayoutSlot "{6AFD000000000048}" {
+            HorizontalAlign 0
+            Padding 4 4 0 4
+           }
+           components {
+            SCR_ButtonTextComponent "{5548F0143AE99095}" {
+             m_BackgroundDefault 0.35 0.38 0.32 0.55
+             m_BackgroundHovered 0.35 0.38 0.32 0.9
+             m_BackgroundClicked 0.35 0.38 0.32 1
+             m_sText "Utiliser pour une demande"
+            }
+           }
+           {
+            SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+             Prefab "{5548EB41A8E48247}"
+             AllowWidthOverride 1
+             WidthOverride 280
+             AllowHeightOverride 1
+             HeightOverride 34
+             {
+              OverlayWidgetClass "{5548EB41A8E48245}" {
+               Prefab "{5548EB41A8E48245}"
+               {
+                TextWidgetClass "{5548F014E72FB9DA}" {
+                 Prefab "{5548F014E72FB9DA}"
+                 Slot OverlayWidgetSlot "{55708DE55528756B}" {
+                  HorizontalAlign 1
+                  VerticalAlign 1
+                 }
+                }
                }
               }
              }
@@ -576,63 +575,165 @@ SizeLayoutWidgetClass {
           }
          }
         }
-        SizeLayoutWidgetClass "{6AFD000000000058}" {
-         Name "AngleLine2"
-         Slot LayoutSlot "{6AFD000000000059}" {
+        VerticalLayoutWidgetClass "{6AFD000000000060}" {
+         Name "ToolsRight"
+         Slot LayoutSlot "{6AFD00000000004B}" {
           HorizontalAlign 3
-          Padding 0 0 0 6
+          VerticalAlign 3
+          SizeMode Fill
+          FillWeight 1
+          Padding 16 0 0 0
          }
-         AllowHeightOverride 1
-         HeightOverride 2
          {
-          ImageWidgetClass "{6AFD00000000005A}" {
-           Name "AngleLine2Image"
-           Slot AlignableSlot "{6AFD00000000005B}" {
+          TextWidgetClass "{6AFD00000000004D}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "AngleTitle"
+           Slot LayoutSlot "{6AFD00000000004C}" {
             HorizontalAlign 3
-            VerticalAlign 3
+            Padding 4 0 0 4
            }
-           Color 0.761 0.386 0.08 0.6
+           Text "CONVERSION D'ANGLES"
           }
-         }
-        }
-        TextWidgetClass "{6AFD00000000005D}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
-         Name "AngleResult"
-         Slot LayoutSlot "{6AFD00000000005C}" {
-          HorizontalAlign 3
-          Padding 4 0 0 8
-         }
-         Text "Resultat : -"
-        }
-        ButtonWidgetClass "{6AFD00000000005F}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
-         Name "UseAngle"
-         Slot LayoutSlot "{6AFD00000000005E}" {
-          HorizontalAlign 0
-          Padding 4 4 0 4
-         }
-         components {
-          SCR_ButtonTextComponent "{5548F0143AE99095}" {
-           m_BackgroundDefault 0.35 0.38 0.32 0.55
-           m_BackgroundHovered 0.35 0.38 0.32 0.9
-           m_BackgroundClicked 0.35 0.38 0.32 1
-           m_sText "Utiliser comme azimut"
-          }
-         }
-         {
-          SizeLayoutWidgetClass "{5548EB41A8E48247}" {
-           Prefab "{5548EB41A8E48247}"
-           AllowWidthOverride 1
-           WidthOverride 280
+          SizeLayoutWidgetClass "{6AFD00000000004E}" {
+           Name "AngleLine1"
+           Slot LayoutSlot "{6AFD00000000004F}" {
+            HorizontalAlign 3
+            Padding 0 0 0 6
+           }
            AllowHeightOverride 1
-           HeightOverride 34
+           HeightOverride 2
            {
-            OverlayWidgetClass "{5548EB41A8E48245}" {
-             Prefab "{5548EB41A8E48245}"
+            ImageWidgetClass "{6AFD000000000050}" {
+             Name "AngleLine1Image"
+             Slot AlignableSlot "{6AFD000000000051}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Color 0.761 0.386 0.08 0.6
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000052}" : "{4B5AE6E64037FFB4}UI/layouts/WidgetLibrary/ComboBox/WLib_ComboBox.layout" {
+           Name "AngleUnit"
+           Slot LayoutSlot "{6AFD000000000053}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_ComboBoxComponent "{546B1D464BC32853}" {
+             m_sLabel "Unite de depart"
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000054}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+           Name "AngleValue"
+           Slot LayoutSlot "{6AFD000000000055}" {
+            HorizontalAlign 3
+            Padding 0 2 0 2
+           }
+           components {
+            SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+             m_sLabel "Angle"
+             m_bShowWriteIcon 0
+            }
+           }
+          }
+          ButtonWidgetClass "{6AFD000000000057}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+           Name "Convert"
+           Slot LayoutSlot "{6AFD000000000056}" {
+            HorizontalAlign 0
+            Padding 4 8 0 8
+           }
+           components {
+            SCR_ButtonTextComponent "{5548F0143AE99095}" {
+             m_BackgroundDefault 0.761 0.386 0.08 0.55
+             m_BackgroundHovered 0.761 0.386 0.08 0.9
+             m_BackgroundClicked 0.761 0.386 0.08 1
+             m_sText "Convertir"
+            }
+           }
+           {
+            SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+             Prefab "{5548EB41A8E48247}"
+             AllowWidthOverride 1
+             WidthOverride 200
+             AllowHeightOverride 1
+             HeightOverride 34
              {
-              TextWidgetClass "{5548F014E72FB9DA}" {
-               Prefab "{5548F014E72FB9DA}"
-               Slot OverlayWidgetSlot "{55708DE55528756B}" {
-                HorizontalAlign 1
-                VerticalAlign 1
+              OverlayWidgetClass "{5548EB41A8E48245}" {
+               Prefab "{5548EB41A8E48245}"
+               {
+                TextWidgetClass "{5548F014E72FB9DA}" {
+                 Prefab "{5548F014E72FB9DA}"
+                 Slot OverlayWidgetSlot "{55708DE55528756B}" {
+                  HorizontalAlign 1
+                  VerticalAlign 1
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          SizeLayoutWidgetClass "{6AFD000000000058}" {
+           Name "AngleLine2"
+           Slot LayoutSlot "{6AFD000000000059}" {
+            HorizontalAlign 3
+            Padding 0 0 0 6
+           }
+           AllowHeightOverride 1
+           HeightOverride 2
+           {
+            ImageWidgetClass "{6AFD00000000005A}" {
+             Name "AngleLine2Image"
+             Slot AlignableSlot "{6AFD00000000005B}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Color 0.761 0.386 0.08 0.6
+            }
+           }
+          }
+          TextWidgetClass "{6AFD00000000005D}" : "{3132F64DB8B4CB44}UI/layouts/WidgetLibrary/TextWidgets/Text_Body.layout" {
+           Name "AngleResult"
+           Slot LayoutSlot "{6AFD00000000005C}" {
+            HorizontalAlign 3
+            Padding 4 0 0 8
+           }
+           Text "Resultat : -"
+          }
+          ButtonWidgetClass "{6AFD00000000005F}" : "{75C912A1C89BE6C2}UI/layouts/WidgetLibrary/Buttons/WLib_ButtonText.layout" {
+           Name "UseAngle"
+           Slot LayoutSlot "{6AFD00000000005E}" {
+            HorizontalAlign 0
+            Padding 4 4 0 4
+           }
+           components {
+            SCR_ButtonTextComponent "{5548F0143AE99095}" {
+             m_BackgroundDefault 0.35 0.38 0.32 0.55
+             m_BackgroundHovered 0.35 0.38 0.32 0.9
+             m_BackgroundClicked 0.35 0.38 0.32 1
+             m_sText "Utiliser comme azimut"
+            }
+           }
+           {
+            SizeLayoutWidgetClass "{5548EB41A8E48247}" {
+             Prefab "{5548EB41A8E48247}"
+             AllowWidthOverride 1
+             WidthOverride 280
+             AllowHeightOverride 1
+             HeightOverride 34
+             {
+              OverlayWidgetClass "{5548EB41A8E48245}" {
+               Prefab "{5548EB41A8E48245}"
+               {
+                TextWidgetClass "{5548F014E72FB9DA}" {
+                 Prefab "{5548F014E72FB9DA}"
+                 Slot OverlayWidgetSlot "{55708DE55528756B}" {
+                  HorizontalAlign 1
+                  VerticalAlign 1
+                 }
+                }
                }
               }
              }

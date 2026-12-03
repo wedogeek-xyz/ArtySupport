@@ -200,6 +200,40 @@ une faction ennemie ; nos obus apparaissaient sans tireur → explosions consid�
       au-dessus du seuil (déf. 50 %) → **refus** « Liaison satellite indisponible » (demandeur + GM).
 - [x] La radio n'entre pas en jeu pour les demandes de tir.
 
+## v0.7.1 — GPS brouillé calculé par SignalCore (demande du 2026-12-03)
+
+> Statut : codé et testé OK le 2026-12-03 (Workbench). **Version 0.7.1 (tag)**. Nécessite SignalCore 0.2.0 pour le GPS brouillé.
+
+- [x] La position GPS brouillée (décalage, perte du signal) est **demandée à SignalCore** (`HasGpsSignal`,
+      `GetGpsPositionX/Z` par réflexion, id du joueur comme graine) : même fausse position que dans les autres mods
+      et que la fenêtre de debug de SignalJammer. Calcul local supprimé.
+- [x] Sans SignalCore : vraie position. SignalCore 0.1.0 (sans API GPS) : vraie position + avertissement dans le journal.
+- [x] Position de la tablette = « Position GPS » de la fenêtre de debug de SignalJammer : **testé OK le 2026-12-03** (Workbench, 02485 05357 / 02485 05356).
+- [x] Correctif : « Calculer » avec Azimut ou Distance vide plantait (`ToFloat` sur texte vide, « Wrong parameter value », bug présent depuis 0.6.0) → message « Azimut invalide » / « Distance invalide ». **Testé OK le 2026-12-03.**
+
+### Liaison satellite progressive (demande du 2026-12-03)
+> Codé le 2026-12-03, **à tester**. Valeurs fixées dans `ARTY_SatLink` (décision : pas d'attribut GM).
+
+- [x] **Qualité de liaison** = 100 − brouillage SATELLITE, calculée dans **une seule fonction** (`ARTY_SatLink.GetQuality`),
+      prête pour un futur test « ciel visible » (bâtiment, grotte).
+- [x] **Paliers** : bonne ≥ 70 %, dégradée 40–70 %, instable 15–40 %, aucune liaison < 15 %.
+- [x] **Envoi / annulation (serveur)** : dégradée = latence 2–8 s et 20 % d'échecs ; instable = latence 8–20 s et 50 % d'échecs ;
+      aucune = « Impossible de communiquer avec le serveur de demandes ». Échec : « Échec de transmission, réessayez »
+      (demandeur + GM). Remplace le refus à 50 % de brouillage.
+- [x] **Réception (tablette)** : liste des batteries, infos et missions mises à jour au rythme de la liaison
+      (0,25 s / 2–8 s / 8–20 s), mêmes taux d'échec ; « Impossible de récupérer les données depuis le serveur »,
+      « Données d'il y a X s ». Le calcul local (distance, temps de vol, vent) reste immédiat.
+- [x] **Bandeau du haut** sur toutes les pages : « POS » (position GPS brouillée), état des données, icône de couverture
+      (4 icônes `UI/Textures/ARTY/ARTY_Sat_0..3`, générées par `_dev/tools/saticons.ps1`) teintée selon le palier, pourcentage.
+- [x] Icônes importées le 2026-12-03, GUID reportés dans `ARTY_FireMissionDialog` (`SAT_ICON_*`).
+- [x] **Envoi en cours** visible pendant la latence (demande du 2026-12-03) : ligne orange dans le bandeau
+      « Envoi en cours : HE mortier x6 (Batterie Bravo) (7 s) », une par envoi (demandes et annulations), effacée quand le
+      serveur a traité ou refusé la transmission (`ARTY_PendingTransmissions`, RPC `ARTY_RpcDo_TransmitDone`), oubliée après 40 s.
+      Gardée si on ferme et rouvre la tablette.
+- [x] Palier instable **testé OK le 2026-12-03** (journal Workbench : 2 échecs puis transmissions en 16,3 s et 15,2 s ; brouilleur éteint : immédiat).
+- [x] Affichage **testé OK le 2026-12-03** : bandeau (icône, couleur, pourcentage, « Données d'il y a X s ») et ligne « Envoi en cours » (compteur puis effacement).
+- [ ] Reste à voir en partie : paliers dégradé (40–70 %) et aucune liaison (< 15 %).
+
 ## Plus tard (non prioritaire)
 - [ ] **Interface affichée sur la tablette en jeu** (écran de l'objet, render target) au lieu d'une fenêtre.
 - [ ] Raccourci modifiable dans les options (`keyBindingMenu.conf`, modèle : `D:\dev\src\MedicalMenu`).

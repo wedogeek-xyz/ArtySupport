@@ -116,7 +116,16 @@ const toolsRight=container('VerticalLayoutWidgetClass','ToolsRight',fill(1,'16 0
   button('UseAngle','Utiliser comme azimut',slot('LayoutSlot',['HorizontalAlign 0','Padding 4 4 0 4']),280,'0.35 0.38 0.32')]);
 const toolsPanel=container('HorizontalLayoutWidgetClass','ToolsPanel',slot('OverlayWidgetSlot',['HorizontalAlign 3','VerticalAlign 3']),[toolsLeft,toolsRight],['"Is Visible" 0']);
 const detailPanel=container('HorizontalLayoutWidgetClass','DetailPanel',slot('OverlayWidgetSlot',['HorizontalAlign 3','VerticalAlign 3']),[left,right],['"Is Visible" 0']);
-const content=`SizeLayoutWidgetClass {\n Name "ARTY_ContentRoot"\n${ind(slot('OverlayWidgetSlot',['HorizontalAlign 3','VerticalAlign 3']),1)}\n AllowWidthOverride 1\n WidthOverride 1140\n AllowHeightOverride 1\n HeightOverride 720\n {\n${ind(container('OverlayWidgetClass','Pages',slot('AlignableSlot',['HorizontalAlign 3','VerticalAlign 3']),[listPanel,detailPanel,toolsPanel]),2)}\n }\n}\n`;
+// v0.7.1 : bandeau du haut (position GPS, etat des donnees, couverture satellite) au-dessus des pages
+const statusBar=container('HorizontalLayoutWidgetClass','StatusBar',auto('0 0 0 4'),[
+  text('StatusPos',TXT,fill(3,'4 0 8 0'),'POS : -'),
+  text('SendStatus',TXTS,fill(4,'0 4 8 0'),''),
+  text('DataStatus',TXTS,fill(4,'0 4 8 0'),''),
+  image('SatIcon',32,32,slot('LayoutSlot',['VerticalAlign 1','Padding 0 0 6 0'])),
+  text('SatPercent',TXT,slot('LayoutSlot',['VerticalAlign 1','Padding 0 0 4 0']),'-')]);
+const pages=container('OverlayWidgetClass','Pages',fill(1),[listPanel,detailPanel,toolsPanel]);
+const rootV=container('VerticalLayoutWidgetClass','RootLayout',slot('AlignableSlot',['HorizontalAlign 3','VerticalAlign 3']),[statusBar,line('StatusLine',ORANGE,'0 0 0 8'),pages]);
+const content=`SizeLayoutWidgetClass {\n Name "ARTY_ContentRoot"\n${ind(slot('OverlayWidgetSlot',['HorizontalAlign 3','VerticalAlign 3']),1)}\n AllowWidthOverride 1\n WidthOverride 1140\n AllowHeightOverride 1\n HeightOverride 720\n {\n${ind(rootV,2)}\n }\n}\n`;
 
 // --- Ligne batterie ---
 n=0x100;
